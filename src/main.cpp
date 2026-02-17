@@ -100,3 +100,38 @@ int main(int argc, char* argv[]) {
                      << "Leaders: " << num_leaders << std::endl;
         }
     }
+
+    output_file.close();
+    
+    auto end_time = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
+    
+    std::cout << "\n=== Simulation Complete ===" << std::endl;
+    std::cout << "Total time: " << duration.count() << " ms" << std::endl;
+    std::cout << "Results saved to: simulation_results.csv" << std::endl;
+    
+    // Export training data
+    auto training_data = dames.exportTrainingData();
+    std::cout << "Exported " << training_data.size() << " data points for ML training" << std::endl;
+    
+    // Save training data to file
+    std::ofstream ml_data_file("ml_training_data.csv");
+    ml_data_file << "pos_x,pos_y,pos_z,vel_x,vel_y,vel_z,battery,fitness,role\n";
+    for (const auto& row : training_data) {
+        for (size_t i = 0; i < row.size(); i++) {
+            ml_data_file << row[i];
+            if (i < row.size() - 1) ml_data_file << ",";
+        }
+        ml_data_file << "\n";
+    }
+    ml_data_file.close();
+    
+    std::cout << "\n=== Novel Algorithm Features ===" << std::endl;
+    std::cout << "1. Triple-layer hierarchical architecture (Macro/Meso/Micro)" << std::endl;
+    std::cout << "2. Adaptive role switching based on fitness scores" << std::endl;
+    std::cout << "3. Predictive collision avoidance using trajectory forecasting" << std::endl;
+    std::cout << "4. Energy-aware task allocation and redistribution" << std::endl;
+    std::cout << "5. Evolutionary parameter optimization" << std::endl;
+    
+    return 0;
+}
