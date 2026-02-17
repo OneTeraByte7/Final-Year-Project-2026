@@ -122,3 +122,28 @@ double Drone::calculateFitness(const std::vector<std::shared_ptr<Drone>>& swarm)
     state_.fitness_score = fitness;
     return fitness;
 }
+
+void Drone::updateRole(const std::vector<std::shared_ptr<Drone>>& swarm) {
+    double fitness = calculateFitness(swarm);
+    
+    // Novel: Adaptive role switching based on fitness thresholds
+    if (state_.energy_state == EnergyState::CRITICAL) {
+        state_.current_role = DroneRole::STANDBY;
+    } else if (state_.energy_state == EnergyState::LOW) {
+        // Low energy drones become relays or scouts (less energy intensive)
+        if (fitness > 0.6) {
+            state_.current_role = DroneRole::RELAY;
+        } else {
+            state_.current_role = DroneRole::STANDBY;
+        }
+    } else {
+        // High fitness drones become leaders
+        if (fitness > 0.75) {
+            state_.current_role = DroneRole::LEADER;
+        } else if (fitness > 0.5) {
+            state_.current_role = DroneRole::WORKER;
+        } else {
+            state_.current_role = DroneRole::SCOUT;
+        }
+    }
+}
