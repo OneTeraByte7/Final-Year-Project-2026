@@ -68,3 +68,57 @@ void Drone::setTargetVelocity(const Eigen::Vector3d& target_vel) {
         state_.acceleration = state_.acceleration.normalized() * max_acceleration_;
     }
 }
+
+double Drone::calculateFitness(const std::vector<std::shared_ptr<Drone>>& swarm) {
+    double fitness = 0.0;
+    
+    // Component 1: Energy level (30% weight)
+    fitness += 0.3 * (state_.battery_level / 100.0);
+    
+    // Component 2: Centrality in local neighborhood (25% weight)
+    Eigen::Vector3d local_centroid = Eigen::Vector3d::Zero();
+    int neighbor_count = 0;
+    
+    for (const auto& other : swarm) {
+        if (other->getId() == id_) continue;
+        
+        double dist = (other->getPosition() - state_.position).norm();
+        if (dist < communication_range_) {
+            local_centroid += other->getPosition();
+            neighbor_count++;
+        }
+    }
+    
+    if (neighbor_count > 0) {
+        local_centroid /= neighbor_count;
+        double centrality = 1.0 / (1.0 + (local_centroid - state_.position).norm());
+        fitness += 0.25 * centrality;
+    }
+    
+    // Component 3: Communication quality (20% weight)
+    double avg_signal = 0.0;
+    for (double signal : state_.signal_strength) {
+        avg_signal += signal;
+    }
+    if (!state_.signal_strength.empty()) {
+        avg_signal /= state_.signal_strength.size();
+        fitness += 0.2 * avg_signal;
+    }
+    
+    // Component 4: Velocity stability (15% weight)
+    double velocity_factor = std::exp(-state_.velocity.norm() / max_velocity_);
+    fitness += 0.15 * velocity_factor;
+    
+    // Component 5: Historical performance (10% weight)
+    if (!state_history_.empty()) {
+        double avg_historical_fitness = 0.0;
+        int count = std::min((size_t)10, state_history_.size());
+        for (int i = 0; i < count; i++) {
+            avg_historical_fitness += state_history_[state_history_.size() - 1 - i].fitness_score;
+        }
+        fitness += 0.1 * (avg_historical_fitness / count);
+    }
+    
+    state_.fitness_score = fitness;
+    return fitness;
+}
