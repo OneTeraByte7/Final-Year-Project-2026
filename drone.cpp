@@ -53,3 +53,18 @@ void Drone::updatePosition(double dt) {
     state_.last_update = std::chrono::steady_clock::now();
     recordState();
 }
+
+void Drone::setTargetVelocity(const Eigen::Vector3d& target_vel) {
+    // Calculate required acceleration
+    Eigen::Vector3d desired_vel = target_vel;
+    if (desired_vel.norm() > max_velocity_) {
+        desired_vel = desired_vel.normalized() * max_velocity_;
+    }
+    
+    state_.acceleration = (desired_vel - state_.velocity) / 0.1; // 0.1s response time
+    
+    // Clamp acceleration
+    if (state_.acceleration.norm() > max_acceleration_) {
+        state_.acceleration = state_.acceleration.normalized() * max_acceleration_;
+    }
+}
