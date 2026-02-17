@@ -25,3 +25,31 @@ Drone::Drone(int id, const Eigen::Vector3d& initial_pos)
     state_.fitness_score = 0.0;
     state_.last_update = std::chrono::steady_clock::now();
 }
+
+void Drone::updatePosition(double dt) {
+    // Velocity Verlet integration for smoother motion
+    Eigen::Vector3d new_position = state_.position + 
+                                   state_.velocity * dt + 
+                                   0.5 * state_.acceleration * dt * dt;
+    
+    Eigen::Vector3d new_velocity = state_.velocity + state_.acceleration * dt;
+    
+    // Clamp velocity to max
+    if (new_velocity.norm() > max_velocity_) {
+        new_velocity = new_velocity.normalized() * max_velocity_;
+    }
+    
+    state_.position = new_position;
+    state_.velocity = new_velocity;
+    
+    // Update orientation based on velocity direction
+    if (state_.velocity.norm() > 0.1) {
+        state_.yaw = std::atan2(state_.velocity.y(), state_.velocity.x());
+        state_.pitch = std::atan2(state_.velocity.z(), 
+                                  std::sqrt(state_.velocity.x() * state_.velocity.x() + 
+                                           state_.velocity.y() * state_.velocity.y()));
+    }
+    
+    state_.last_update = std::chrono::steady_clock::now();
+    recordState();
+}
