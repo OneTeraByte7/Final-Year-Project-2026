@@ -1,6 +1,6 @@
 #include "Drone.h"
-include <cmath>
-#include<algorithm>
+#include <cmath>
+#include <algorithm>
 
 Drone::Drone(int id, const Eigen::Vector3d& initial_pos)
     : id_(id),
@@ -69,6 +69,7 @@ void Drone::setTargetVelocity(const Eigen::Vector3d& target_vel) {
     }
 }
 
+// Novel: Fitness-based role assignment
 double Drone::calculateFitness(const std::vector<std::shared_ptr<Drone>>& swarm) {
     double fitness = 0.0;
     
@@ -148,6 +149,7 @@ void Drone::updateRole(const std::vector<std::shared_ptr<Drone>>& swarm) {
     }
 }
 
+// Novel: Predictive trajectory generation
 void Drone::generatePredictedPath(double time_horizon, double dt) {
     state_.predicted_path.clear();
     
