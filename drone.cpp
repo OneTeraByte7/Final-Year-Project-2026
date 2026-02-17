@@ -147,3 +147,26 @@ void Drone::updateRole(const std::vector<std::shared_ptr<Drone>>& swarm) {
         }
     }
 }
+
+void Drone::generatePredictedPath(double time_horizon, double dt) {
+    state_.predicted_path.clear();
+    
+    Eigen::Vector3d pred_pos = state_.position;
+    Eigen::Vector3d pred_vel = state_.velocity;
+    Eigen::Vector3d pred_acc = state_.acceleration;
+    
+    int steps = static_cast<int>(time_horizon / dt);
+    
+    for (int i = 0; i < steps; i++) {
+        // Assume constant acceleration model (can be improved with ML prediction)
+        pred_pos = pred_pos + pred_vel * dt + 0.5 * pred_acc * dt * dt;
+        pred_vel = pred_vel + pred_acc * dt;
+        
+        // Clamp predicted velocity
+        if (pred_vel.norm() > max_velocity_) {
+            pred_vel = pred_vel.normalized() * max_velocity_;
+        }
+        
+        state_.predicted_path.push_back(pred_pos);
+    }
+}
