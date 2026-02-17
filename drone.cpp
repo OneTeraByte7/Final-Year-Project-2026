@@ -194,3 +194,52 @@ void Drone::updateBatteryLevel(double dt) {
         state_.energy_state = EnergyState::HIGH;
     }
 }
+
+EnergyState Drone::getEnergyState() const {
+    return state_.energy_state;
+}
+
+bool Drone::needsRecharge() const {
+    return state_.battery_level < 25.0;
+}
+
+std::vector<int> Drone::getNeighbors(const std::vector<std::shared_ptr<Drone>>& swarm) {
+    std::vector<int> neighbors;
+    
+    for (const auto& other : swarm) {
+        if (other->getId() == id_) continue;
+        
+        double dist = (other->getPosition() - state_.position).norm();
+        if (dist < communication_range_) {
+            neighbors.push_back(other->getId());
+        }
+    }
+    
+    state_.neighbor_ids = neighbors;
+    return neighbors;
+}
+
+void Drone::updateSignalStrength(const std::vector<std::shared_ptr<Drone>>& swarm) {
+    state_.signal_strength.clear();
+    
+    for (int neighbor_id : state_.neighbor_ids) {
+        for (const auto& drone : swarm) {
+            if (drone->getId() == neighbor_id) {
+                double dist = (drone->getPosition() - state_.position).norm();
+                // Signal strength decreases with distance (inverse square law)
+                double strength = 1.0 / (1.0 + (dist / communication_range_) * (dist / communication_range_));
+                state_.signal_strength.push_back(strength);
+                break;
+            }
+        }
+    }
+}
+
+void Drone::recordState() {
+    state_history_.push_back(state_);
+    
+    // Keep only last MAX_HISTORY states
+    if (state_history_.size() > MAX_HISTORY) {
+        state_history_.erase(state_history_.begin());
+    }
+}
