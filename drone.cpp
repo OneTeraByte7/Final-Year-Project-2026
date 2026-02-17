@@ -170,3 +170,27 @@ void Drone::generatePredictedPath(double time_horizon, double dt) {
         state_.predicted_path.push_back(pred_pos);
     }
 }
+
+void Drone::updateBatteryLevel(double dt) {
+    // Base consumption
+    double consumption = base_power_consumption_ * dt;
+    
+    // Movement consumption (proportional to velocity squared)
+    consumption += movement_power_factor_ * state_.velocity.squaredNorm() * dt;
+    
+    // Communication consumption (proportional to number of neighbors)
+    consumption += communication_power_factor_ * state_.neighbor_ids.size() * dt;
+    
+    state_.battery_level = std::max(0.0, state_.battery_level - consumption);
+    
+    // Update energy state
+    if (state_.battery_level < 20.0) {
+        state_.energy_state = EnergyState::CRITICAL;
+    } else if (state_.battery_level < 40.0) {
+        state_.energy_state = EnergyState::LOW;
+    } else if (state_.battery_level < 70.0) {
+        state_.energy_state = EnergyState::MODERATE;
+    } else {
+        state_.energy_state = EnergyState::HIGH;
+    }
+}
