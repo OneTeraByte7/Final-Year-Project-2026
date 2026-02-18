@@ -23,3 +23,7 @@ class TrajectoryPredictor(nn.Module):
         
         self.relu = nn.ReLu()
         self.dropout = nn.Dropout(0.2)
+        
+    def forward(self, x, hidden = None):
+        
+        lastm_out, hidden = self.lstm(x, hidden)
