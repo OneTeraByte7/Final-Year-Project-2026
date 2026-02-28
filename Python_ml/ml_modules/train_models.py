@@ -248,3 +248,18 @@ def train_role_classifier(data_path, epochs=25, batch_size=128):
     print(f"\n Training complete! Final Val Accuracy: {val_accs[-1]:.2f}%")
     
     return model, train_accs, val_accs, dataset.scaler
+
+def save_model(traj_model,role_model, traj_scaler, role_scaler,save_dir = 'models'):
+    os.makerdirs(save_dir, exist_ok = True)
+    
+    torch.save(traj_model.state_dict(), f'{save_dir}/trajectory_lstm.pth')
+    torch.save(role_model.state_dict(), f'{save_dir}/role_classifier.pth')
+    
+    import pickle
+    with open(f'{save_dir}/trajectory_sclaler.pkl', 'wb') as f:
+        pickle.dump(traj_scaler, f)
+        
+    with open(f'{save_dir}/role_scaler.pkl', 'wb') as f:
+        pickle.dump(role_scaler, f)
+        
+    print(f"Models saved to {save_dir}/")
