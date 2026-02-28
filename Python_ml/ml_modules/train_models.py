@@ -39,3 +39,22 @@ class TrajectoryDataset(Dataset):
     def __getitem__(self, idx):
         return torch.FloatTensor(self.sequences[idx]), torch.FloatTensor(self.targets[idx])
     
+class RoleDataset(Dataset):
+    def __init__(self, data):
+        state_cols = ['pos_x', 'pos_y', 'vel_x', 'vel_y', 'vel_z', 'battry', 'fitness']
+        
+        self.states = data[state_cols].values
+        
+        self.scaler = StandardScaler()
+        self.states = self.scaler.fit_transform(self.states)
+        
+        self.roles = data['role'].values.astype(int)
+        
+        self.states = torch.FloatTensor(self.states)
+        self.roles = torch.LongTensor(self.roles)
+        
+    def __len__(self):
+        return len(self.states)
+    
+    def __getitem(self, idx):
+        return self.states[idx], self.roles[idx]
