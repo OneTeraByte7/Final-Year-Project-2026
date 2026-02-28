@@ -18,7 +18,7 @@ class TrajectoryDataset(Dataset):
         
         self.features = data[['pos_x', 'pos_y', 'pos_z', 'vel_x', 'vel_y', 'vel_z']].values
         
-        self.scalar = StandardScaler()
+        self.scaler = StandardScaler()
         self.features = self.scaler.fir_transform(self.features)
         
         self.sequences = []
@@ -123,3 +123,62 @@ class CollsisonPredictor(nn.Module):
         return self.network(x)
     
     
+def train_trajectory_predictor(data_path, epochs=30, batch_size=64):
+    
+    print("="*60)
+    print("Training Trajectory Predictor")
+    print("="*60)
+    
+    df = pd.read_csv(data_path)
+    print(f"Loaded {len(df)} data points")
+    
+    dataset = TrajectoryDataset(df)
+    train_size = int(0.8 * len(dataset))
+    val_size = len(dataset) - train_size
+    
+    train_dataset, val_dataset = torch.utils.data.random_split(
+        dataset, [train_size, val_size]
+    )
+    
+    train_loader = DataLoader(train_dataset, batch_size = batch_size, shuffle = True)
+    val_loader = DataLoader(val_dataset, batch_size = batch_size)
+    
+    model = TrajectoryLSTM()
+    criterion = nn.MSELoss()
+    optimizer = optim.Adam(model.parameters(), lr = 0.001)
+    
+    train_losses = []
+    val_losses = []
+    
+    for epoch in range(epochs):
+        model.train()
+        train_loss = 0
+        for sequences, targets in train_loader:
+            optimizer.zero_grad()
+            predictions = model(sequences)
+            loss = criterion(predictions, targets)
+            loss.backward()
+            optimizer.step()
+            train_loss += loss.item()
+            
+        train_loss /= len(train_loader)
+        train_losses.append(train_loss)
+        
+        model.eval()
+        val_loss = 0
+        with torch.no_grad():
+            for sequences, targets in val_loader:
+                predictions = model(sequences)
+                loss = criterion(predictions, targets)
+                val_loss += loss.item()
+                
+        val_loss /= len(val_loader)
+        val_losses.append(val_loss)
+        
+        if(epoch + 1) % 5 == 0:
+            print(f"Epoch [{epoch+1}/{epochs}]"
+                  f"Train Loss: {train_loss:.4f} | Val Loss: {val_loss:.4f}")
+            
+    print(f"\n Training complete! Final Val Loss: {val_losses[-1]:.4f}")
+    
+    return model, train_losses, val_losses, dataset.scaler
