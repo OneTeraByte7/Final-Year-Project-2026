@@ -182,3 +182,69 @@ def train_trajectory_predictor(data_path, epochs=30, batch_size=64):
     print(f"\n Training complete! Final Val Loss: {val_losses[-1]:.4f}")
     
     return model, train_losses, val_losses, dataset.scaler
+
+def train_role_classifier(data_path, epochs=25, batch_size=128):
+    print("\n" + "=" * 60)
+    print("Training Role Classifier")
+    print("="*60)
+    
+    
+    df = pd.read_csv(data_path)
+    print(f"Loaded {len(df)} data points")
+    
+    dataset = RoleDataset(df)
+    train_size = int(0.8 * len(dataset))
+    val_size = len(dataset) - train_size
+    
+    train_dataset, val_dataset = torch.utils.data.random_split(
+        dataset, [train_size, val_size]
+    )
+    
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle = True)
+    val_loader = DataLoader(val_dataset, batch_size = batch_size)
+    
+    model = RoleClassifier()
+    criterion = nn.CrossEntropyLoss()
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+    
+    train_accs = []
+    val_accs = []
+    
+    for epoch in range(epochs):
+        model.train()
+        correct = 0
+        total = 0
+        for states, roles in train_loader:
+            optimizer.zero_grad()
+            outputs = model(states)
+            loss = criterion(outputs, roles)
+            loss.backward()
+            optimizer.step()
+            
+            _, predicted = torch,max(outputs, 1)
+            total += roles.size(0)
+            correct += (predicted == roles).sum().item()
+            
+        train_acc = 100 * correct / total
+        train_accs.append(train_acc)
+        
+        model.eval()
+        correct = 0
+        total = 0
+        with torch.no_grad():
+            for states, roles in val_loader:
+                outputs = model(states)
+                _, predicted = torch.max(outputs, 1)
+                total += roles.size(0)
+                correct += (predicted == roles).sum().item()
+                
+        val_acc = 100 * correct / total
+        val_accs.append(val_acc)
+        
+        if(epoch + 1) % 5 == 0:
+            print(f"Epoch [{epoch+1}/{epochs}]"
+                  f"Train Acc: {train_acc:.2f}% | Vall Acc: {val_acc:.2f}%")
+            
+    print(f"\n Training complete! Final Val Accuracy: {val_accs[-1]:.2f}%")
+    
+    return model, train_accs, val_accs, dataset.scaler
