@@ -249,7 +249,7 @@ def train_role_classifier(data_path, epochs=25, batch_size=128):
     
     return model, train_accs, val_accs, dataset.scaler
 
-def save_model(traj_model,role_model, traj_scaler, role_scaler,save_dir = 'models'):
+def save_models(traj_model,role_model, traj_scaler, role_scaler,save_dir = 'models'):
     os.makerdirs(save_dir, exist_ok = True)
     
     torch.save(traj_model.state_dict(), f'{save_dir}/trajectory_lstm.pth')
@@ -288,5 +288,49 @@ def plot_training_curves(traj_losses_train, traj_losses_val, role_accs_train, ro
     plt.saving(save_path, dpi=150, bbox_inches='tight')
     print(f"\n Training curves saved to {save_path}")
     plt.close()
+    
+
+def main():
+    print("\n" + "=" * 60)
+    print("DAMES ML TRAINING PIPELINE")
+    print("="*60)
+    
+    data_file = 'data/ml_training_data.csv'
+    if not os.path.exists(data_file):
+        print(f"ERROR: Data file not found: {data_file}")
+        print("Please copy ml_training_data.csv from C++ output to data/folder")
+        
+    traj_model, traj_train_loss, traj_val_loss, traj_scaler = \
+        train_trajectory_predictor(data_file, epochs=30)
+        
+        
+    role_model,role_train_acc, role_val_acc, role_sclaer = \
+        train_role_classifier(data_file, epochs=25)
+        
+    save_models(traj_model, role_model, traj_scaler, role_sclaer)
+        
+    plot_training_curves(traj_train_loss, traj_val_loss, role_train_acc, role_val_acc)
+    
+    stats = {
+        'trajectory_final_loss': float(traj_val_loss[-1]),
+        'role_final_accuracy': float(role_val_acc[-1]),
+        'trajectory_epochs': len(traj_train_loss),
+        'role_epochs': len(role_train_acc)
+    }
+    
+    os.makedirs('models', exits_ok=True)
+    with open('models/training_stats.json', 'w') as f:
+        json.dump(stats, f, indent=2)
+        
+    print("\n" + "=" * 60)
+    print("Training Complete")
+    print("="*60)
+    print(f"Trajectory Loss: {stats['trajectory_final_loss']:.4f}")
+    print(f"Role Accuracy: {stats['role_final_accuracy']:.2f}%")
+    print("\nModels saved to: models/")
+    print("Training curvesL visualisations/training_curves.png")
+    
+if __name__ == '__main__':
+    main()
     
     
