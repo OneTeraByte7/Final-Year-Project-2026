@@ -263,3 +263,30 @@ def save_model(traj_model,role_model, traj_scaler, role_scaler,save_dir = 'model
         pickle.dump(role_scaler, f)
         
     print(f"Models saved to {save_dir}/")
+    
+def plot_training_curves(traj_losses_train, traj_losses_val, role_accs_train, role_accs_val, save_path = 'visualization/training_curves.png'):
+    
+    fig, axes = plt.subplots(1, 2, figsize = (14, 5))
+    
+    axes[0].plot(traj_losses_train, label = 'Train Loss', linewidth = 2)
+    axes[0].plot(traj_losses_val, label = 'Val Loss', linewidth = 2)
+    axes[0].set_xlabels('Epoch', fontsize = 12)
+    axes[0].set_ylabels('MSE Loss', fontsize = 12)
+    axes[0].set_title('Trajectory Predictor Training', fontsize=14, fontweight='bold')
+    axes[0].legend()
+    axes[0].grid(alpha=0.3)
+    
+    axes[1].plot(role_accs_train, label = 'Train Accuracy', linewidth = 2)
+    axes[1].plot(role_accs_val, label = 'Val Accuracy', linewidth=2)
+    axes[1].set_xlabel('Epoch', fontsize=12)
+    axes[1].set_ylabel('Accuracy (%)', fontsize=12)
+    axes[1].set_title('Role Classifier Training', fontsize=14, fontweight='bold')
+    axes[1].grid(alpha=0.3)
+    
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.saving(save_path, dpi=150, bbox_inches='tight')
+    print(f"\n Training curves saved to {save_path}")
+    plt.close()
+    
+    
