@@ -221,7 +221,7 @@ def train_role_classifier(data_path, epochs=25, batch_size=128):
             loss.backward()
             optimizer.step()
             
-            _, predicted = torch,max(outputs, 1)
+            _, predicted = torch.max(outputs, 1)
             total += roles.size(0)
             correct += (predicted == roles).sum().item()
             
@@ -250,7 +250,7 @@ def train_role_classifier(data_path, epochs=25, batch_size=128):
     return model, train_accs, val_accs, dataset.scaler
 
 def save_models(traj_model,role_model, traj_scaler, role_scaler,save_dir = 'models'):
-    os.makerdirs(save_dir, exist_ok = True)
+    os.makedirs(save_dir, exist_ok = True)
     
     torch.save(traj_model.state_dict(), f'{save_dir}/trajectory_lstm.pth')
     torch.save(role_model.state_dict(), f'{save_dir}/role_classifier.pth')
@@ -270,8 +270,8 @@ def plot_training_curves(traj_losses_train, traj_losses_val, role_accs_train, ro
     
     axes[0].plot(traj_losses_train, label = 'Train Loss', linewidth = 2)
     axes[0].plot(traj_losses_val, label = 'Val Loss', linewidth = 2)
-    axes[0].set_xlabels('Epoch', fontsize = 12)
-    axes[0].set_ylabels('MSE Loss', fontsize = 12)
+    axes[0].set_xlabel('Epoch', fontsize = 12)
+    axes[0].set_ylabel('MSE Loss', fontsize = 12)
     axes[0].set_title('Trajectory Predictor Training', fontsize=14, fontweight='bold')
     axes[0].legend()
     axes[0].grid(alpha=0.3)
@@ -285,7 +285,7 @@ def plot_training_curves(traj_losses_train, traj_losses_val, role_accs_train, ro
     
     plt.tight_layout()
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
-    plt.saving(save_path, dpi=150, bbox_inches='tight')
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
     print(f"\n Training curves saved to {save_path}")
     plt.close()
     
@@ -319,7 +319,7 @@ def main():
         'role_epochs': len(role_train_acc)
     }
     
-    os.makedirs('models', exits_ok=True)
+    os.makedirs('models', exist_ok=True)
     with open('models/training_stats.json', 'w') as f:
         json.dump(stats, f, indent=2)
         
