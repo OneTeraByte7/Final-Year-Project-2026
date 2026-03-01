@@ -160,3 +160,80 @@ def plot_role_heatmap(df, save_path='visulaizations/role_heatmap.png'):
     plt.savefig(save_path, dpi=150, bbox_inches='tight')
     print(f"Role heatmap saved to {save_path}")
     plt.close()
+    
+def analyze_ml_data(filepath='data/ml_training_data.csv'):
+    """Analyze ML training data distribution"""
+    
+    if not os.path.exists(filepath):
+        print(f"\nWarning: ML data file not found: {filepath}")
+        return
+    
+    df = pd.read_csv(filepath)
+    print(f"\n✓ Loaded {len(df)} ML training samples")
+    
+    fig, axes = plt.subplots(2, 3, figsize=(15, 8))
+    
+    # Role distribution
+    role_names = ['Leader', 'Scout', 'Worker', 'Relay', 'Standby']
+    role_counts = df['role'].value_counts().sort_index()
+    axes[0, 0].bar(range(len(role_counts)), role_counts.values, 
+                   color=['#E63946', '#F77F00', '#06AED5', '#118AB2', '#073B4C'])
+    axes[0, 0].set_xticks(range(len(role_counts)))
+    axes[0, 0].set_xticklabels(role_names, rotation=45)
+    axes[0, 0].set_ylabel('Count')
+    axes[0, 0].set_title('Role Distribution')
+    axes[0, 0].grid(alpha=0.3)
+    
+    # Battery distribution
+    axes[0, 1].hist(df['battery'], bins=30, color='#A23B72', alpha=0.7, edgecolor='black')
+    axes[0, 1].axvline(df['battery'].mean(), color='red', linestyle='--', 
+                       label=f'Mean: {df["battery"].mean():.1f}%')
+    axes[0, 1].set_xlabel('Battery (%)')
+    axes[0, 1].set_ylabel('Frequency')
+    axes[0, 1].set_title('Battery Distribution')
+    axes[0, 1].legend()
+    axes[0, 1].grid(alpha=0.3)
+    
+    # Fitness distribution
+    axes[0, 2].hist(df['fitness'], bins=30, color='#2E86AB', alpha=0.7, edgecolor='black')
+    axes[0, 2].axvline(df['fitness'].mean(), color='red', linestyle='--',
+                       label=f'Mean: {df["fitness"].mean():.3f}')
+    axes[0, 2].set_xlabel('Fitness')
+    axes[0, 2].set_ylabel('Frequency')
+    axes[0, 2].set_title('Fitness Distribution')
+    axes[0, 2].legend()
+    axes[0, 2].grid(alpha=0.3)
+    
+    # Position distribution XY
+    axes[1, 0].hexbin(df['pos_x'], df['pos_y'], gridsize=30, cmap='viridis', mincnt=1)
+    axes[1, 0].set_xlabel('X Position')
+    axes[1, 0].set_ylabel('Y Position')
+    axes[1, 0].set_title('Spatial Distribution (XY)')
+    
+    # Velocity magnitude
+    df['vel_mag'] = np.sqrt(df['vel_x']**2 + df['vel_y']**2 + df['vel_z']**2)
+    axes[1, 1].hist(df['vel_mag'], bins=30, color='#06AED5', alpha=0.7, edgecolor='black')
+    axes[1, 1].axvline(df['vel_mag'].mean(), color='red', linestyle='--',
+                       label=f'Mean: {df["vel_mag"].mean():.2f} m/s')
+    axes[1, 1].set_xlabel('Velocity Magnitude (m/s)')
+    axes[1, 1].set_ylabel('Frequency')
+    axes[1, 1].set_title('Velocity Distribution')
+    axes[1, 1].legend()
+    axes[1, 1].grid(alpha=0.3)
+    
+    # Fitness vs Battery scatter
+    axes[1, 2].scatter(df['battery'], df['fitness'], 
+                       c=df['role'], cmap='tab10', alpha=0.5, s=1)
+    axes[1, 2].set_xlabel('Battery (%)')
+    axes[1, 2].set_ylabel('Fitness')
+    axes[1, 2].set_title('Fitness vs Battery')
+    axes[1, 2].grid(alpha=0.3)
+    
+    plt.suptitle('ML Training Data Analysis', fontsize=14, fontweight='bold')
+    plt.tight_layout()
+    
+    save_path = 'visualizations/ml_data_analysis.png'
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    print(f"✓ ML data analysis saved to {save_path}")
+    plt.close()
