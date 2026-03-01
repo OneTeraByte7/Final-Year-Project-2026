@@ -45,4 +45,57 @@ def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysi
     ax2.legend(loc='lower left')
     ax2.grid(alpha=0.3)
     
+    #role distribution
+    ax3 = fig.add_subplot(gs[2, :2])
+    ax3.stackplot(df['time'],
+                  df['leaders'], df['workers'], df['scouts'],
+                  df['relays'], df['standby'],
+                  labels=['Leaders', 'Workers', 'Scouts', 'Relays', 'Standby'],
+                  colors=['#E63946', '#F77F00', '#06AED5', '#118AB2' '#073B4C'],
+                  alpha=0.8)
     
+    ax3.set_xlabel('Time (s)', fontsize=12)
+    ax3.set_ylables('Number of Drones', fontsize=12)
+    ax3.set_title('Role Distribution Over Time', fontsize=14, fontweight='bold')
+    ax3.legend(loc='upper right', framealpha=0.9)
+    ax3.grid(alpha=0.3)
+    
+    
+    #task coompletion
+    if 'task_done' in df.columns:
+        ax4 = fig.add_subplot(gs[0,2])
+        ax4.plot(df['time'], df['task_done'], linewidth=3, color='#06AED5', marker='o', markersize=3)
+        max_tasks = df['tasks_done'].max()
+        ax4.axhline(y=max_tasks, color='green', linestyle='--', alpha=0.5)
+        ax4.fill_between(df['time'], df['tasks_done'], alpha=0.3, color='#06AED5')
+        ax4.set_xlabel('Time (s)', fontsize=11)
+        ax4.set_ylabel('Tasks Done', fontsize=11)
+        ax4.set_title('Task Completion', fontsize=12, fontweight='bold')
+        ax4.grid(alpha=0.3)
+        
+    #Collsiosn avoidance
+    if 'collisions_avoided' in df.columns:
+        ax5 = fig.add_subplot(gs[1,2])
+        ax5.plot(df['time'], df['collisions_avoided'], linewidth=2, color='#63946')
+        ax5.fill_between(df['time'], df['collsiosn_avoided'], alpha=0.3, color='#63946')
+        ax5.set_xlabel('Time (s)', fontsize=12)
+        ax5.set_ylabel('Collision Avoided', fontsize=11)
+        ax5.set_title('Collisions Avoidance', fontsize=12, fontweight='bold')
+        ax5.grid(alpha=0.3)
+        
+    #switching roles
+    if 'role_switches' in df.columns:
+        ax6 =fig.add_subplot(gs[2,2])
+        ax6.plot(df['time'], df['role_switches'], linewidth=2, color='#F77F00')
+        ax6.fill_between(df['time'], df['role_switches'], alpha=0.3, color='#F77F00')
+        ax6.set_xlabel('Time (s)', fontsize=11)
+        ax6.set_ylabel('Total Switches', fontsize=11)
+        ax6.set_title('Role Adaptation', fontsize=12, fontweight='bold')
+        ax6.grid(alpha=0.3)
+        
+    plt.suptitle("DAMES Swarm Performance Analysis", fontsize=16, fontweight='bold', y=0.995)
+    
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, bbox_inches = 'tight')
+    print(f"\n Analysis plot saved to {save_path}")
+    plt.close()
