@@ -19,14 +19,14 @@ class TrajectoryDataset(Dataset):
         self.features = data[['pos_x', 'pos_y', 'pos_z', 'vel_x', 'vel_y', 'vel_z']].values
         
         self.scaler = StandardScaler()
-        self.features = self.scaler.fir_transform(self.features)
+        self.features = self.scaler.fit_transform(self.features)
         
         self.sequences = []
         self.targets = []
         
         for i in range(len(self.features) - sequence_length - prediction_horizon):
             seq = self.features[i:i+sequence_length]
-            target = self.features[i:i+sequence_length+prediction_horizon-1, :3]
+            target = self.features[i+sequence_length+prediction_horizon-1, :3]
             self.sequences.append(seq)
             self.targets.append(target)
             
@@ -41,7 +41,7 @@ class TrajectoryDataset(Dataset):
     
 class RoleDataset(Dataset):
     def __init__(self, data):
-        state_cols = ['pos_x', 'pos_y', 'vel_x', 'vel_y', 'vel_z', 'battry', 'fitness']
+        state_cols = ['pos_x', 'pos_y', 'vel_x', 'vel_y', 'vel_z', 'battery', 'fitness']
         
         self.states = data[state_cols].values
         
@@ -56,7 +56,7 @@ class RoleDataset(Dataset):
     def __len__(self):
         return len(self.states)
     
-    def __getitem(self, idx):
+    def __getitem__(self, idx):
         return self.states[idx], self.roles[idx]
     
 class TrajectoryLSTM(nn.Module):
@@ -83,7 +83,7 @@ class TrajectoryLSTM(nn.Module):
     
     
 class RoleClassifier(nn.Module):
-    def __init__(self, input_size=8, hidden_size=64, num_classes=5):
+    def __init__(self, input_size=7, hidden_size=64, num_classes=5):
         super(RoleClassifier, self).__init__()
         
         self.network = nn.Sequential(
@@ -295,10 +295,11 @@ def main():
     print("DAMES ML TRAINING PIPELINE")
     print("="*60)
     
-    data_file = 'data/ml_training_data.csv'
+    data_file = 'Python_ml/data/ml_training_data.csv'
     if not os.path.exists(data_file):
         print(f"ERROR: Data file not found: {data_file}")
         print("Please copy ml_training_data.csv from C++ output to data/folder")
+        return
         
     traj_model, traj_train_loss, traj_val_loss, traj_scaler = \
         train_trajectory_predictor(data_file, epochs=30)
