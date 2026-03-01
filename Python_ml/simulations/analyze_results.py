@@ -32,4 +32,17 @@ def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysi
     ax1.set_title('Swarm Fitness Evolution', fontsize=14, fontweight='bold')
     ax1.grid(alpha=0.3)
     
+    # for battery depletion
+    ax2 = fig.add_subplot(gs[1, :2])
+    ax2.plot(df['time'], df['avg_battery'], linewidth=2, color='#A23B72')
+    ax2.fill_between(df['time'], df['avg_battery'], alpha=0.3, color='#A23B72')
+    ax2.axhline(y=70, color='green', linestyle='--', alpha=0.5, label='High')
+    ax2.axhline(y=40, color='orange', linestyle='--', alpha=0.5, label='Low')
+    ax2.axhline(y=20, color='red', linestyle='--', alpha=0.5, label='Critical')
+    ax2.set_xlabel('Time (s)', fontsize=12)
+    ax2.set_ylabel('Battery (%)', fontsize=12)
+    ax2.set_title('Average Battery Level', fontsize=14, fontweight='bold')
+    ax2.legend(loc='lower left')
+    ax2.grid(alpha=0.3)
+    
     
