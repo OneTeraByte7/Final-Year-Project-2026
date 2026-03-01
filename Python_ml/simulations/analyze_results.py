@@ -139,4 +139,24 @@ def generate_summary_stats(df):
         print(f" Initial: {df['mutation_rate'].iloc[0]:.4f}")
         print(f" Final: {df['mutation_rate'].iloc[-1]:.4f}")
         
-        
+def plot_role_heatmap(df, save_path='visulaizations/role_heatmap.png'):
+    step = max(1, len(df) // 50)
+    df_sub = df.iloc[::step]
+    
+    role_data = df_sub[['leaders', 'workers', 'scouts', 'relays', 'standby']].T
+    
+    plt.figure(figsize=(14, 6))
+    sns.heatmap(role_data, cmap='YlORd', cbar_kws={'label': 'Number of Drones'},
+                xticklabels=df_sub['time'].round(1).astype(str),
+                yticklabels=['Leaders', 'Workers', "Scouts", 'Relays', 'Standby'])
+    
+    plt.xlabel('Time (s)', fontsize=12)
+    plt.ylabel('Role', fontsize=12)
+    plt.title("Role Distribution Heatmap", fontsize=14, fontweight='bold')
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    print(f"Role heatmap saved to {save_path}")
+    plt.close()
