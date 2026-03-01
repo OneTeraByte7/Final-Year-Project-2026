@@ -6,7 +6,7 @@ from plotly.subplots import make_subplots
 import os
 
 
-def load_ml_data(filepath='data/ml_training_data.csv'):
+def load_ml_data(filepath='Python_ml/data/ml_training_data.csv'):
     """Load ML training data with drone positions"""
     if not os.path.exists(filepath):
         print(f"ERROR: File not found: {filepath}")

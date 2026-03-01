@@ -1,15 +1,15 @@
 import pandas as pd
 import numpy as np
-import matplotlib as plt
+import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.patches import Rectangle
 import os
 
 sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (14, 8)
-plt.rcParams['fontsize'] = 10
+plt.rcParams['font.size'] = 10
 
-def load_simulation_data(filepath='data/simulations.csv'):
+def load_simulation_data(filepath='Python_ml/data/simulation_results.csv'):
     if not os.path.exists(filepath):
         print(f"ERROR: File not found: {filepath}")
         print("Please copy simulations_results.csv from C++ output to data/folder")
@@ -19,7 +19,7 @@ def load_simulation_data(filepath='data/simulations.csv'):
     print(f"Loaded {len(df)} timestamp from simulations")
     return df
 
-def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysis.png'):
+def plot_comprehensive_analysis(df, save_path='visualizations/simulations_analysis.png'):
     fig = plt.figure(figsize=(16, 10))
     gs = fig.add_gridspec(3, 3, hspace=0.3, wspace=0.3)
     
@@ -51,11 +51,11 @@ def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysi
                   df['leaders'], df['workers'], df['scouts'],
                   df['relays'], df['standby'],
                   labels=['Leaders', 'Workers', 'Scouts', 'Relays', 'Standby'],
-                  colors=['#E63946', '#F77F00', '#06AED5', '#118AB2' '#073B4C'],
+                  colors=['#E63946', '#F77F00', '#06AED5', '#118AB2', '#073B4C'],
                   alpha=0.8)
     
     ax3.set_xlabel('Time (s)', fontsize=12)
-    ax3.set_ylables('Number of Drones', fontsize=12)
+    ax3.set_ylabel('Number of Drones', fontsize=12)
     ax3.set_title('Role Distribution Over Time', fontsize=14, fontweight='bold')
     ax3.legend(loc='upper right', framealpha=0.9)
     ax3.grid(alpha=0.3)
@@ -64,7 +64,7 @@ def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysi
     #task coompletion
     if 'tasks_done' in df.columns:
         ax4 = fig.add_subplot(gs[0,2])
-        ax4.plot(df['time'], df['task_done'], linewidth=3, color='#06AED5', marker='o', markersize=3)
+        ax4.plot(df['time'], df['tasks_done'], linewidth=3, color='#06AED5', marker='o', markersize=3)
         max_tasks = df['tasks_done'].max()
         ax4.axhline(y=max_tasks, color='green', linestyle='--', alpha=0.5)
         ax4.fill_between(df['time'], df['tasks_done'], alpha=0.3, color='#06AED5')
@@ -76,8 +76,8 @@ def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysi
     #Collsiosn avoidance
     if 'collisions_avoided' in df.columns:
         ax5 = fig.add_subplot(gs[1,2])
-        ax5.plot(df['time'], df['collisions_avoided'], linewidth=2, color='#63946')
-        ax5.fill_between(df['time'], df['collsiosn_avoided'], alpha=0.3, color='#63946')
+        ax5.plot(df['time'], df['collisions_avoided'], linewidth=2, color='#E63946')
+        ax5.fill_between(df['time'], df['collisions_avoided'], alpha=0.3, color='#E63946')
         ax5.set_xlabel('Time (s)', fontsize=12)
         ax5.set_ylabel('Collision Avoided', fontsize=11)
         ax5.set_title('Collisions Avoidance', fontsize=12, fontweight='bold')
@@ -139,14 +139,14 @@ def generate_summary_stats(df):
         print(f" Initial: {df['mutation_rate'].iloc[0]:.4f}")
         print(f" Final: {df['mutation_rate'].iloc[-1]:.4f}")
         
-def plot_role_heatmap(df, save_path='visulaizations/role_heatmap.png'):
+def plot_role_heatmap(df, save_path='visualizations/role_heatmap.png'):
     step = max(1, len(df) // 50)
     df_sub = df.iloc[::step]
     
     role_data = df_sub[['leaders', 'workers', 'scouts', 'relays', 'standby']].T
     
     plt.figure(figsize=(14, 6))
-    sns.heatmap(role_data, cmap='YlORd', cbar_kws={'label': 'Number of Drones'},
+    sns.heatmap(role_data, cmap='YlOrRd', cbar_kws={'label': 'Number of Drones'},
                 xticklabels=df_sub['time'].round(1).astype(str),
                 yticklabels=['Leaders', 'Workers', "Scouts", 'Relays', 'Standby'])
     
@@ -161,7 +161,7 @@ def plot_role_heatmap(df, save_path='visulaizations/role_heatmap.png'):
     print(f"Role heatmap saved to {save_path}")
     plt.close()
     
-def analyze_ml_data(filepath='data/ml_training_data.csv'):
+def analyze_ml_data(filepath='Python_ml/data/ml_training_data.csv'):
     """Analyze ML training data distribution"""
     
     if not os.path.exists(filepath):
@@ -176,10 +176,12 @@ def analyze_ml_data(filepath='data/ml_training_data.csv'):
     # Role distribution
     role_names = ['Leader', 'Scout', 'Worker', 'Relay', 'Standby']
     role_counts = df['role'].value_counts().sort_index()
+    present_roles = [role_names[i] for i in role_counts.index]
+    
     axes[0, 0].bar(range(len(role_counts)), role_counts.values, 
-                   color=['#E63946', '#F77F00', '#06AED5', '#118AB2', '#073B4C'])
+                   color=['#E63946', '#F77F00', '#06AED5', '#118AB2', '#073B4C'][:len(role_counts)])
     axes[0, 0].set_xticks(range(len(role_counts)))
-    axes[0, 0].set_xticklabels(role_names, rotation=45)
+    axes[0, 0].set_xticklabels(present_roles, rotation=45)
     axes[0, 0].set_ylabel('Count')
     axes[0, 0].set_title('Role Distribution')
     axes[0, 0].grid(alpha=0.3)
@@ -248,12 +250,16 @@ def main():
         return
     generate_summary_stats(df)
     
+    plot_comprehensive_analysis(df)
+    plot_role_heatmap(df)
+    analyze_ml_data()
+    
     print("\n" + "=" * 60)
     print("Analysis Complete")
     print("="*60)
     print("Output files:")
-    print("-> visualisations/simulations_analysis.png")
-    print("-> visulaizations/role_heatmap.png")
+    print("-> visualizations/simulations_analysis.png")
+    print("-> visualizations/role_heatmap.png")
     print("-> visualizations/ml_data_analysis.png")
     
 if __name__ == '__main__':
