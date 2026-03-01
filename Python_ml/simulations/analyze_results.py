@@ -62,7 +62,7 @@ def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysi
     
     
     #task coompletion
-    if 'task_done' in df.columns:
+    if 'tasks_done' in df.columns:
         ax4 = fig.add_subplot(gs[0,2])
         ax4.plot(df['time'], df['task_done'], linewidth=3, color='#06AED5', marker='o', markersize=3)
         max_tasks = df['tasks_done'].max()
@@ -99,3 +99,44 @@ def plot_comprehensive_analysis(df, save_path='visulaization/simulations_analysi
     plt.savefig(save_path, dpi=150, bbox_inches = 'tight')
     print(f"\n Analysis plot saved to {save_path}")
     plt.close()
+    
+def generate_summary_stats(df):
+    print("\n" + "="*60)
+    print("Simulation Summary Statistics")
+    print("="*60)
+    
+    print(f"\n Duration: {df['time'].max():.1f}s ({len(df)} timestamps)")
+    
+    print(f"\n Fitness:")
+    print(f"Initial: {df['fitness'].iloc[0]:.4f}")
+    print(f"Final: {df['fitness'].iloc[-1]:.4f}")
+    print(f"Peak: {df['fitness'].max():.4f}")
+    print(f"Average: {df['fitness'].mean():.4f}")
+    
+    print(f"\n Battery:")
+    print(f"Initial: {df['avg_battery'].iloc[0]:.1f}%")
+    print(f"Final: {df['avg_battery'].iloc[-1]:.1f}%")
+    print(f"Consumed: {df['avg_battery'].iloc[0] - df['avg_battery'].iloc[-1]:.1f}%")
+    
+    print(f"\n Roles (Final):")
+    print(f" Leaders: {df['leaders'].iloc[-1]}")
+    print(f" Workers: {df['workers'].iloc[-1]}")
+    print(f" Scouts: {df['scouts'].iloc[-1]}")
+    print(f" Relays: {df['relays'].iloc[-1]}")
+    print(f" Standby: {df['standby'].iloc[-1]}")
+    
+    if 'tasks_done' in df.columns:
+        print(f"\n Tasks Completed: {df['tasks_done'].iloc[-1]}")
+        
+    if 'collisions_avoided' in df.columns:
+        print(f"\n Collisions Avoided: {df['collisions_avoided'].iloc[-1]}")
+        
+    if 'role_switches' in df.columns:
+        print(f"\n Role Switches: {df['role_switches'].iloc[-1]}")
+        
+    if 'mutation_rate' in df.columns:
+        print(f"\n Mutation Rate:")
+        print(f" Initial: {df['mutation_rate'].iloc[0]:.4f}")
+        print(f" Final: {df['mutation_rate'].iloc[-1]:.4f}")
+        
+        
