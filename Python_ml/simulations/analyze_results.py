@@ -9,7 +9,7 @@ sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (14, 8)
 plt.rcParams['fontsize'] = 10
 
-def load_simulations_data(filepath='data/simulations.csv'):
+def load_simulation_data(filepath='data/simulations.csv'):
     if not os.path.exists(filepath):
         print(f"ERROR: File not found: {filepath}")
         print("Please copy simulations_results.csv from C++ output to data/folder")
@@ -237,3 +237,24 @@ def analyze_ml_data(filepath='data/ml_training_data.csv'):
     plt.savefig(save_path, dpi=150, bbox_inches='tight')
     print(f"✓ ML data analysis saved to {save_path}")
     plt.close()
+    
+def main():
+    print("\n" + "="*60)
+    print("DAMES Simulation Data Analysis")
+    print("="*60)
+    
+    df = load_simulation_data()
+    if df is None:
+        return
+    generate_summary_stats(df)
+    
+    print("\n" + "=" * 60)
+    print("Analysis Complete")
+    print("="*60)
+    print("Output files:")
+    print("-> visualisations/simulations_analysis.png")
+    print("-> visulaizations/role_heatmap.png")
+    print("-> visualizations/ml_data_analysis.png")
+    
+if __name__ == '__main__':
+    main()
