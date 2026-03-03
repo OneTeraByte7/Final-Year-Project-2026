@@ -53,3 +53,31 @@ enum DroneRole {LEADER = 0, SCOUT = 1, WORKER = 2, RELAY = 3, STANDBY  =4};
 enum EnergyState { ENERGY_CRITICAL = 0, ENERGY_LOW = 1, ENERGY_MODERATE = 2, ENERGY_HIGH = 3};
 
 //DroneState
+struct DroneState {
+    Vec3D position;
+    Vec3D velocity;
+    Vec3D acceleration;
+    double yaw, pitch, roll;
+    double battery_level;
+    EnergyState energy_state;
+    DroneRole current_role;
+    double fitness_score;
+
+    std::vector<Vec3D> predicted_path;
+    std::vector<int> neighbour_ids;
+    std::vector<double> signal_strength;
+
+    DroneState()
+        : yaw(0), pitch(0), roll(0),
+        battery_level(100.0),
+        energy_state(ENERGY_HIGH),
+        current_role(WORKER),
+        fitness_score(0.0) {}
+};
+
+struct StateRecord {
+    double px, py, pz;
+    double vx, vy, vz;
+    double battery, fitness;
+    int role;
+};
