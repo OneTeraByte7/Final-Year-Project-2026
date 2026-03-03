@@ -81,3 +81,30 @@ struct StateRecord {
     double battery, fitness;
     int role;
 };
+
+//Drone Class
+class Drone {
+    int id_;
+    DroneState state_;
+
+    static const int MAX_HISTORY = 100;
+    std::vector<StateRecord> history_;
+
+    double max_vel_;
+    double max_acc_;
+    double comm_range_;
+    double sensing_range_;
+    double base_pwr_;
+    double move_pwr_;
+    double comm_pwr_;
+
+public:
+    Drone(int id, Vec3D pos)
+        : id_(id),
+        max_vel_(5.0), max_acc_(2.0),
+        comm_range_(70.0),
+        base_pwr_(0.08), move_pwr_(0.01), comm_pwr_(0.005)
+    {
+        state_.position = pos;
+    }
+}
