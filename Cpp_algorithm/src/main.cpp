@@ -47,3 +47,9 @@ struct Vec3D {
 inline Vec3D operator*(double s, const Vec3D& v) {
     return Vec3D(v.x*s, v.y*s, v.z*s);
 }
+
+//Enums
+enum DroneRole {LEADER = 0, SCOUT = 1, WORKER = 2, RELAY = 3, STANDBY  =4};
+enum EnergyState { ENERGY_CRITICAL = 0, ENERGY_LOW = 1, ENERGY_MODERATE = 2, ENERGY_HIGH = 3};
+
+//DroneState
