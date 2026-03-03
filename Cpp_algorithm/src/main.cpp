@@ -11,6 +11,7 @@
 #include<climits>
 #include<cfloat>
 
+//Lightweight 3D vector
 struct Vec3D {
     double x, y, z;
 
@@ -24,5 +25,25 @@ struct Vec3D {
     Vec3D operator*(double s)       const { return Vec3D(x*s, y*s, z*s); }
     Vec3D operator/(double s)       const { return Vec3D(x/s, y/s, z/s); }
 
+    Vec3D& operator += (const Vec3D& v){ x += v.x; y += v.y; z += v.z; return *this;}
+    Vec3D& operator -= (const Vec3D& v){ x -= v.x; y -= v.y; z -= v.z; return *this;}
+    Vec3D& operator *= (double s)      {x *= s; y *= s; z *= s; return *this; }
+    Vec3D& operator /= (double s)      {x /= s; y /= s; z /= s; return *this; }
 
+    double norm()   const{ return sqrt(x*x + y*y + z*z);}
+    double squaredNorm() const { return x*x + y*y + z*z; }
+
+    Vec3D normalized() const {
+        double n = norm();
+        if(n < 1e-9) return Vec3D::Zero();
+        return Vec3D(x/n, y/n, z/n);
+    }
+
+    double distanceTo(const Vec3D& v) const{
+        return (v - *this).norm();
+    }
 };
+
+inline Vec3D operator*(double s, const Vec3D& v) {
+    return Vec3D(v.x*s, v.y*s, v.z*s);
+}
