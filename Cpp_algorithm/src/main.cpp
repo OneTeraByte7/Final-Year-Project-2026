@@ -226,4 +226,17 @@ public:
     }
 
     //battery drain
+    void updateBattery(double dt)
+    {
+        double drain = base_pwr_ *dt
+                    + move_pwr_ * state_.velocity.squaredNorm() * dt
+                    + comm_pwr_ * (double)state_.neighbour_ids.size() * dt;
+        state_.battery_level -= drain;
+        if(state_.battery_level < 0) state_.battery_level = 0;
+
+        if(state_.battery_level < 20) state_.energy_state = ENERGY_CRITICAL;
+        else if(state_.battery_level < 40) state_.energy_state = ENERGY_LOW;
+        else if(state_.battery_level < 70) state_.energy_state = ENERGY_MODERATE;
+        else state_.energy_state = ENERGY_HIGH;
+    }
 }
