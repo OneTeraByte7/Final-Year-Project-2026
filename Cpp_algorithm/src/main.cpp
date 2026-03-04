@@ -107,4 +107,26 @@ public:
     {
         state_.position = pos;
     }
+
+    //velocity integration
+
+    void updatePosition(double dt)
+    {
+        state_.position = state_.position
+                        + state_.velocity * dt
+                        + state_.acceleration * (0.5 * dt * dt);
+        Vec3D nv = state_.velocity + state_.acceleration * dt;
+        if(nv.norm() > max_vel_) nv = nv.normalized() * max_vel_;
+        state_.velocity = nv;
+
+        if(state_.velocity.norm() > 0.1)
+        {
+            state_.yaw = atan2(state_.velocity.y, state_.velocity.x);
+            double h = sqrt(state_.velocity.x*state_.velocity.x;
+                         + state_.velocity.y * state_.velocity.y);
+            state_.pitch = atan2(state_.velocity.z, h);
+        }
+
+        recordState();
+    }
 }
