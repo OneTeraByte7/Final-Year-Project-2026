@@ -144,21 +144,43 @@ public:
     {
         double f = 0.30 * (state_.battery_level / 100.0);
 
+        // Centrality
         Vec3D lc = Vec3D::Zero();
-        int nc = 0;
-        for(int i = 0;i < (int)swarm.size(); i++)
-        {
-            if(swarm[i] -> id_ == id_) continue;
-            if(swarm[i] -> getPosition().distanceTo(state_.position) < comm_range_)
-            {
-                lc += swarm[i] -> getPosition();
-                nc++;   
+        int   nc = 0;
+        for (int i = 0; i < (int)swarm.size(); i++) {
+            if (swarm[i]->id_ == id_) continue;
+            if (swarm[i]->getPosition().distanceTo(state_.position) < comm_range_) {
+                lc += swarm[i]->getPosition();
+                nc++;
             }
         }
-        if(nc > 0)
-        {
+        if (nc > 0) {
             lc = lc / (double)nc;
             f += 0.25 / (1.0 + lc.distanceTo(state_.position));
         }
+
+        // Comm quality
+        if (!state_.signal_strength.empty()) {
+            double s = 0;
+            for (int i = 0; i < (int)state_.signal_strength.size(); i++)
+                s += state_.signal_strength[i];
+            f += 0.20 * (s / (double)state_.signal_strength.size());
+        }
+
+        // Stability
+        f += 0.15 * exp(-state_.velocity.norm() / max_vel_);
+
+        // History
+        if (!history_.empty()) {
+            int look = (int)history_.size() < 10 ? (int)history_.size() : 10;
+            double h  = 0;
+            for (int i = 0; i < look; i++)
+                h += history_[(int)history_.size()-1-i].fitness;
+            f += 0.10 * (h / (double)look);
+        }
+
+        state_.fitness_score = f;
+        return f;
     }
+    
 }
