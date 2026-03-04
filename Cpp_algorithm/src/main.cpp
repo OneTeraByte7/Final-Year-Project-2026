@@ -182,5 +182,32 @@ public:
         state_.fitness_score = f;
         return f;
     }
+
+    //adative role switching
+    void updateRole(const std::vector<Drone*>& swarm)
+    {
+        calculateFitness(swarm);
+        double f = state_.fitness_score;
+        double b = state_.battery_level;
+
+        if(b < 20.0) { state_.current_role = STANDBY; return; }
+        else if(b < 40.0) { state_.current_role = (f > 0.6) ? RELAY : STANDBY; return; }
+
+        int count_higher = 0;
+        for(int i = 0;i < (int)swarm.size(); i++)
+        {
+            if(swarm[i]->getFitness() > f) count_higher++;
+        }
+
+        double percentile = 1.0 - ((double)count_higher / (double)swarm.size());
+
+        if      (percentile > 0.80) state_.current_role = LEADER;
+        else if (percentile > 0.50) state_.current_role = WORKER;
+        else if (percentile > 0.20) state_.current_role = RELAY;
+        else                        state_.current_role = SCOUT;
+    }   
+
+
+
     
 }
