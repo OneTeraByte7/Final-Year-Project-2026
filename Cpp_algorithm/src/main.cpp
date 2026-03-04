@@ -129,4 +129,36 @@ public:
 
         recordState();
     }
+
+    void setTargetVelocity(const Vec3D& tv)
+    {
+        Vec3D d = tv;
+        if(d.norm() > max_vel_) d = d.normalized() * max_vel_;
+        state_.acceleration = (d - state_.velocity) / 0.1;
+        if(state_.acceleration.norm() > max_acc_)
+            state_.acceleration = state_.acceleration.normalized() * max_acc_;
+    }
+
+    //novel:multi_creiteris-fitness
+    double calculateFitness(const std::vector<Drone*>& swarm)
+    {
+        double f = 0.30 * (state_.battery_level / 100.0);
+
+        Vec3D lc = Vec3D::Zero();
+        int nc = 0;
+        for(int i = 0;i < (int)swarm.size(); i++)
+        {
+            if(swarm[i] -> id_ == id_) continue;
+            if(swarm[i] -> getPosition().distanceTo(state_.position) < comm_range_)
+            {
+                lc += swarm[i] -> getPosition();
+                nc++;   
+            }
+        }
+        if(nc > 0)
+        {
+            lc = lc / (double)nc;
+            f += 0.25 / (1.0 + lc.distanceTo(state_.position));
+        }
+    }
 }
