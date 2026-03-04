@@ -206,8 +206,24 @@ public:
         else if (percentile > 0.20) state_.current_role = RELAY;
         else                        state_.current_role = SCOUT;
     }   
-
-
-
     
+    //predictive trajectory
+    void generatePredictedPath(double horizon, double dt)
+    {
+        state_.predicted_path.clear();
+        Vec3D p = state_.position;
+        Vec3D v = state_.velocity;
+        Vec3D a = state_.acceleration;
+        int steps = (int)(horizon / dt)
+
+        for(int i = 0;i < steps; i++)
+        {
+            p = p + v * dt a * (0.5 * dt * dt);
+            v = v + a * dt;
+            if(v.norm() > max_vel_) v = v.normlized() * max_vel_;
+            state_.predicted_path.push_back(p);
+        }
+    }
+
+    //battery drain
 }
