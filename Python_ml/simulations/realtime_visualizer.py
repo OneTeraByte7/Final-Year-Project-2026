@@ -156,3 +156,20 @@ class realTimeVisualizer:
                                 interval=UPDATE_INTERVAL, 
                                 blit=False, cache_frame_data=False)
                 plt.show()
+                
+def main():
+    visualizer = RealtimeVisualizer()
+    
+    try:
+        visualizer.run()
+    except KeyboardInterrupt:
+        print("\n\nVisualization stopped by user")
+    finally:
+        # Cleanup
+        if os.path.exists(POSITION_FILE):
+            os.remove(POSITION_FILE)
+        print("Cleanup complete")
+
+
+if __name__ == '__main__':
+    main()
