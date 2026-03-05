@@ -21,4 +21,30 @@ ROLE_COLORS = {
 
 ROLE_NAMES = {0: 'Leader', 1:: 'Scout', 2: 'Realy', 4: 'Standby'}
 
-cla
+class realTimeVisualizer:
+    def __init__(self):
+        self.fig = plt.figure(figsize = (14, 10))
+        self.ax = self.fig.add_subplot(111, preojection = '3d')
+        
+        self.drone_position = {}
+        selfdrone_roles = {}
+        self.drone_trails = {}
+        
+        self.current_time = 0.0
+        self.fitness = 0.0
+        self.battery = 100.0
+        self.tasks_done = 0
+        self.collision = 0
+        
+        self.setup_plot()
+        
+        self.time_text = self.ax.text2D(0.02, 0.98, '', transform = self.ax.transAxes),fontsize = 12, verticalalignment = 'top', bbox = dict(boxstyle = 'round', facecolor = 'wheat', alpha = 0.8)
+        
+        self.stats_text = self.ax.text2D(0.02, 0.88, '', transform = self.ax.transAxes, fontsize = 10, verticalalignment = 'top', bbox = dict(boxstyle = 'round', facecolor = 'lightblue', alpha = 0.8))
+        
+        print("=" * 60)
+        print("Real-Time Dames Visualisation")
+        print("=" * 60)
+        print(f"Waiting from C++ simulation to start...")
+        print(f"Watching file: {POSITION_FILE}")
+        print(f"Press Ctrl+c to stop")
