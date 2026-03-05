@@ -19,7 +19,7 @@ ROLE_COLORS = {
     4: '#073B4C',
 }
 
-ROLE_NAMES = {0: 'Leader', 1:: 'Scout', 2: 'Realy', 4: 'Standby'}
+ROLE_NAMES = {0: 'Leader', 1: 'Scout', 2: 'Realy', 4: 'Standby'}
 
 class realTimeVisualizer:
     def __init__(self):
@@ -62,3 +62,39 @@ class realTimeVisualizer:
         
         self.ax.grid(True, alpha = 0.3)
         self.ax.set_facecolor('#F5F5F5')
+        
+    def read_positions(self):
+        if not os.path.exists(POSITION_FILE):
+            return False
+        
+        try:
+            with open(POSITION_FILE, 'r') as f:
+                lines = f.readlines()
+                
+            if len(lines) < 2:
+                return False
+            header = lines[0].strip().split(',')
+            if len(header) >= 5:
+                self.current_time = float(header[0])
+                self.fitness = float[header[1]]
+                self.battery = float(header[2])
+                self.tasks_done = int(header[3])
+                self.collision = int(header[4])
+                
+            for line in lines[1:]:
+                parts = line.strip().split(',')
+                if len(parts) >= 5:
+                    drone_id = int(parts[0])
+                    x, y, z = float(parts[1]), float(parts[2]), float(parts[3])
+                    role = int(parts[4])
+                        
+                    self.drone_positions[drone_id] = (x, y, z)
+                    self.drone_roles[drone_id] = role
+                    if drone_id not in self.drone_trails:
+                        self.drone_trails[drone_id] = deque(maxlen = TRAIL_LENGTH)
+                    self.drone_trails[drone_id].append((x, y, z))
+                        
+            return True
+        
+        except Exception as e:
+            return False
