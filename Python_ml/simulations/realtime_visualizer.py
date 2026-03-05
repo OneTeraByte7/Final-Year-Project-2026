@@ -21,7 +21,7 @@ ROLE_COLORS = {
 
 ROLE_NAMES = {0: 'Leader', 1: 'Scout', 2: 'Realy', 4: 'Standby'}
 
-class realTimeVisualizer:
+class RealtimeVisualizer:
     def __init__(self):
         self.fig = plt.figure(figsize = (14, 10))
         self.ax = self.fig.add_subplot(111, preojection = '3d')
