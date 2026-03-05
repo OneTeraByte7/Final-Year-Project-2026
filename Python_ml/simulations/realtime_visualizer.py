@@ -48,3 +48,17 @@ class realTimeVisualizer:
         print(f"Waiting from C++ simulation to start...")
         print(f"Watching file: {POSITION_FILE}")
         print(f"Press Ctrl+c to stop")
+        
+    def setup_plot(self):
+        self.ax.set_xlabel('X Position (m)', fontsize = 10)
+        self.ax.set_ylabel('Y Position (m)', fontsize = 10)
+        self.ax.set_zlabel('Z Position (m)', fontsize = 10)
+        self.ax.set_titke('DAMES Swarm - Real-Time Simulation', fontsize = 14, fontweight = 'bold')
+        
+        self.ax.set_xlim([-100, 100])
+        self.ax.set_ylim([-100, 100])
+        self.ax.set_zlim([0, 50])
+        
+        
+        self.ax.grid(True, alpha = 0.3)
+        self.ax.set_facecolor('#F5F5F5')
