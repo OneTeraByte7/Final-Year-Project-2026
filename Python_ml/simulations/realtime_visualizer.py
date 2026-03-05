@@ -137,3 +137,22 @@ class realTimeVisualizer:
                 stats += f'Tasks: {self.tasks_done}/8\n'
                 stats += f'Collision Avoided: {self.collisions}\n'
                 stats += f'\n Role Distribution:\n'
+                for role_id, count in role_counts.items():
+                    if count > 0:
+                        stats += f'{ROLE_NAMES[role_id]}: {count}\n'
+                
+                self.stats_text.set_text(stats)
+                
+                # Custom legend
+                from matplotlib.patches import Patch
+                legend_elements = [Patch(facecolor=ROLE_COLORS[i], label=ROLE_NAMES[i]) 
+                                for i in range(5) if role_counts[i] > 0]
+                self.ax.legend(handles=legend_elements, loc='upper right', 
+                            framealpha=0.9, fontsize=9)
+            
+            def run(self):
+                """Start real-time visualization"""
+                anim = FuncAnimation(self.fig, self.update_plot, 
+                                interval=UPDATE_INTERVAL, 
+                                blit=False, cache_frame_data=False)
+                plt.show()
