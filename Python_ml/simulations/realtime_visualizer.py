@@ -98,3 +98,42 @@ class realTimeVisualizer:
         
         except Exception as e:
             return False
+        
+    def update_plot(self, frame):
+        if not  self.read_positions():
+            return
+
+        self.ax.clear()
+        self.setup.plot()
+        
+        for drone_id, (x, y, z) in self.drone_positions.items():
+            role = self.drone_roles.get(drone_id, 0)
+            color = ROLE_COLORS.get(role, '#000000')
+            
+            self.ax.scatter([x], [y], [z],
+                            c = color, s = 100, alpha = 0.9,
+                            edgecolors = 'black', linewidth = 1,
+                            makers = 'o')
+            
+            if drone_id in self.drone_trails and len(self.drone_trails[drone_id]) > 1:
+                trail = list(self.drone_trails[drone_id])
+                trail_x = [p[0] for p in trail]
+                trail_y = [p[1] for p in trail]
+                trail_z = [p[2] for p in trail]
+                
+                for i in range(len(trail) - 1):
+                    alpha = (i+1)/len(trail) * 0.3
+                    self.ax.plot(trail_x[i:i+2], trail_y[i:i+2], trail_z[i:i+2],
+                                 c = color, alpha = alpha, linewidth = 1)
+                    
+            self.time_text.set_text(f'Time: {self.current_time:.1f}s')
+            
+            role_counts = {0:0, 1:0, 2:0, 3:0, 4:0}
+            for role in self.drone_roles.values():
+                role_counts[role]  = role_counts.get(role, 0) + 1
+                
+                stats = f'Fitness: {self.fitness:.3f}\n'
+                stats += f'Battery: {self.battery:.1f}%\n'
+                stats += f'Tasks: {self.tasks_done}/8\n'
+                stats += f'Collision Avoided: {self.collisions}\n'
+                stats += f'\n Role Distribution:\n'
