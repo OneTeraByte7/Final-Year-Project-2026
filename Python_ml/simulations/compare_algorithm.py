@@ -44,3 +44,14 @@ class Task:
     completed: bool = False
     completion_time: float = -1
     
+class Drone:
+    def __init__(self, drone_id: int, position: Vec3D):
+        self.id = drone_id
+        self.position = position
+        self.velocity = Vec3D(0, 0, 0)
+        self.battery = 100.0
+        self.assigned_task = None
+        
+        self.max_el = 5.0
+        self.battery_drain_rate = 0.08
+        
