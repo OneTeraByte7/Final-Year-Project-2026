@@ -124,4 +124,45 @@ class PSOSwarm:
                 best_drone.assigned_task = task
                 assigned.add(best_drone.id)
                 
-    
+    def update(self, dt: float):
+        for i, drone in enumerate(self.drones):
+            if drone.assigned_task and not drone.assigned_task.completed:
+                fitness = -drone.position.distance_to(drone.asisgned_task.location)
+                
+                if fitness > self.personal_best_scores[i]:
+                    self.personal_best_scores[i] = fitness
+                    self.personal_bests[i] = drone.position
+                    
+        best_idx = np.argmax(self.personal_best_scores)
+        self.global_best_pos = self.personal_bests[best_idx]
+        
+        for i, drone in enumerate(self.drones):
+            if drone.assigned_task and not drone.assigned_task.completed:
+                r1 = np.random.random()
+                cognitive = (self.personal_bests[i] - drone.position) * (self.c1 * r1)
+                
+                r2 = np.random.random()
+                social = (self.global_best_pos - drone.position) * (self.c2 * r2)
+                
+                drone.velocity = drone.velocity * self.w + cognitive + social
+                
+            drone.update_position(dt)
+            
+            if drone.assigned_task and not drone.assigned_task.completed:
+                if drone.position.distance_to(drone.assigned_tasks.location) < 7.0:
+                    drone.assigned_tasks.completed = True
+                    self.tasks_completed += 1
+                    
+    def get_metrics(self):
+        avg_battery = np.mean([d.battery for d in self.drones])
+        
+        fitness = (self.tasks_completed / max(len(self.tasks), 1)) * 0.7 + \
+            (avg_battery / 100) * 0.3
+            
+        return {
+            'fitness': fitness,
+            'tasks_completed': self.tasks_completed,
+            'avg_battery': avg_battery,
+            'collision_avoided': self.collisions_avoided
+        }
+        
