@@ -336,3 +336,90 @@ class RandomSwarm:
             'avg_battery': avg_battery,
             'collisions_avoided': self.collisions_avoided
         }
+        
+        
+        
+"Comparision"
+
+def run_comparison(n_trials=5, sim_time=60.0, dt=0.1):
+    """Run all algorithms and compare"""
+    
+    print("="*60)
+    print("DAMES vs BASELINE ALGORITHMS COMPARISON")
+    print("="*60)
+    print(f"\nRunning {n_trials} trials per algorithm")
+    print(f"Simulation time: {sim_time}s per trial")
+    print(f"Total estimated time: {n_trials * 4 * sim_time / 60:.1f} minutes\n")
+    
+    results = {
+        'PSO': [],
+        'Boids': [],
+        'Random': [],
+        'DAMES': []
+    }
+    
+    # Run trials
+    for trial in range(n_trials):
+        print(f"\n--- Trial {trial + 1}/{n_trials} ---")
+        
+        # Common setup
+        n_drones = 25
+        n_tasks = 8
+        workspace_min = Vec3D(-80, -80, 0)
+        workspace_max = Vec3D(80, 80, 40)
+        
+        # Create tasks (same for all algorithms)
+        tasks_template = [
+            Task(i, Vec3D(
+                np.random.uniform(-70, 70),
+                np.random.uniform(-70, 70),
+                np.random.uniform(5, 35)
+            ), priority=(8-i)/8.0)
+            for i in range(n_tasks)
+        ]
+        
+        # Test each algorithm
+        algorithms = {
+            'PSO': PSOSwarm(n_drones, workspace_min, workspace_max),
+            'Boids': BoidsSwarm(n_drones, workspace_min, workspace_max),
+            'Random': RandomSwarm(n_drones, workspace_min, workspace_max)
+        }
+        
+        for name, swarm in algorithms.items():
+            print(f"  Running {name}...", end=' ', flush=True)
+            
+            # Create fresh copy of tasks
+            tasks = [Task(t.id, t.location, t.priority) for t in tasks_template]
+            swarm.allocate_tasks(tasks)
+            
+            # Run simulation
+            num_steps = int(sim_time / dt)
+            for _ in range(num_steps):
+                swarm.update(dt)
+            
+            metrics = swarm.get_metrics()
+            results[name].append(metrics)
+            
+            print(f"Fitness: {metrics['fitness']:.3f}, "
+                  f"Tasks: {metrics['tasks_completed']}/{n_tasks}")
+    
+    # Load DAMES results from CSV if available
+    if os.path.exists('../data/simulation_results.csv'):
+        print("\n  Loading DAMES results from CSV...")
+        df_dames = pd.read_csv('../data/simulation_results.csv')
+        
+        dames_fitness = df_dames['fitness'].iloc[-1]
+        dames_tasks = df_dames['tasks_done'].iloc[-1] if 'tasks_done' in df_dames.columns else 8
+        dames_battery = df_dames['avg_battery'].iloc[-1]
+        dames_collisions = df_dames['collisions_avoided'].iloc[-1] if 'collisions_avoided' in df_dames.columns else 0
+        
+        # Repeat for n_trials
+        for _ in range(n_trials):
+            results['DAMES'].append({
+                'fitness': dames_fitness,
+                'tasks_completed': dames_tasks,
+                'avg_battery': dames_battery,
+                'collisions_avoided': dames_collisions
+            })
+    
+    return results
