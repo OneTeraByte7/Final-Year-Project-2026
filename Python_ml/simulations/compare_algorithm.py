@@ -77,3 +77,29 @@ class Drone:
             
         self.position = self.position + self.velocity * dt
         self.update_battery(dt)
+        
+"Baseline 1: Particle Optimization algorithm"
+
+class PSOSwarm:
+    def __init__(self, n_drones: int, workspace_min: Vec3D, workspace_max: Vec3D):
+        self.drones = []
+        self.tasks = []
+        
+        for i in range(n_drones):
+            pos = Vec3D(
+                np.random.uniform(workspace_min.x, workspace_max.x),
+                np.random.uniform(workspace_min.y, workspace_max.y),
+                np.random.uniform(workspace_min.z, workspace_max.z)
+            )
+            self.drones.append(Drone(i, pos))
+            
+        self.w = 0.7 #inertia
+        self.c1 = 1.5 #cognitive coeff
+        self.c2 = 1.5 # Social coeff
+        
+        self.global_best_pos = Vec3D(0,0,0)
+        
+        self.personal_bests = [d.position for d in self.drones]
+        self.personal_best_scores = [0.0] * n_drones
+        self.collisions_avoided = 0
+        self.tasks_completed = 0
