@@ -166,3 +166,5 @@ class PSOSwarm:
             'collision_avoided': self.collisions_avoided
         }
         
+"Baseline 2: Pure Boids"
+
