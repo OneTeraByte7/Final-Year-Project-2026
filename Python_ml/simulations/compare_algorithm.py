@@ -103,3 +103,25 @@ class PSOSwarm:
         self.personal_best_scores = [0.0] * n_drones
         self.collisions_avoided = 0
         self.tasks_completed = 0
+        
+    def allocate_tasks(self, tasks: List[Task]):
+        self.tasks = tasks
+        assigned = set()
+        
+        for task in sorted(tasks, key = lambda t: -t.priority):
+            best_drone = None
+            best_dist = float('int')
+            
+            for drone in self.drones:
+                if drone.id in assigned:
+                    continue
+                dist = drone.position.distance(task.location)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_drone = drone
+                    
+            if best_drone:
+                best_drone.assigned_task = task
+                assigned.add(best_drone.id)
+                
+    
