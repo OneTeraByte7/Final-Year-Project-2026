@@ -483,3 +483,78 @@ def generate_comparison_report(results):
     df = pd.DataFrame(rows)
     df.to_csv('algorithm_comparison.csv', index=False)
     print(f"\n✓ Results saved to algorithm_comparison.csv")
+    
+
+def plot_comparison(results, stats):
+    """Create comparison visualizations"""
+    
+    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    
+    algorithms = list(stats.keys())
+    colors = {'DAMES': '#E63946', 'PSO': '#F77F00', 
+              'Boids': '#06AED5', 'Random': '#073B4C'}
+    
+    # 1. Fitness comparison
+    ax = axes[0, 0]
+    fitness_means = [stats[a]['fitness_mean'] for a in algorithms]
+    fitness_stds = [stats[a]['fitness_std'] for a in algorithms]
+    
+    bars = ax.bar(algorithms, fitness_means, 
+                  yerr=fitness_stds, capsize=5,
+                  color=[colors.get(a, 'gray') for a in algorithms],
+                  alpha=0.8, edgecolor='black', linewidth=1.5)
+    ax.set_ylabel('Fitness Score', fontsize=11)
+    ax.set_title('Overall Fitness Comparison', fontsize=12, fontweight='bold')
+    ax.grid(axis='y', alpha=0.3)
+    
+    # 2. Tasks completed
+    ax = axes[0, 1]
+    tasks_means = [stats[a]['tasks_mean'] for a in algorithms]
+    tasks_stds = [stats[a]['tasks_std'] for a in algorithms]
+    
+    ax.bar(algorithms, tasks_means,
+           yerr=tasks_stds, capsize=5,
+           color=[colors.get(a, 'gray') for a in algorithms],
+           alpha=0.8, edgecolor='black', linewidth=1.5)
+    ax.axhline(y=8, color='green', linestyle='--', alpha=0.5, label='Total Tasks')
+    ax.set_ylabel('Tasks Completed', fontsize=11)
+    ax.set_title('Task Completion Rate', fontsize=12, fontweight='bold')
+    ax.legend()
+    ax.grid(axis='y', alpha=0.3)
+    
+    # 3. Battery remaining
+    ax = axes[1, 0]
+    battery_means = [stats[a]['battery_mean'] for a in algorithms]
+    battery_stds = [stats[a]['battery_std'] for a in algorithms]
+    
+    ax.bar(algorithms, battery_means,
+           yerr=battery_stds, capsize=5,
+           color=[colors.get(a, 'gray') for a in algorithms],
+           alpha=0.8, edgecolor='black', linewidth=1.5)
+    ax.set_ylabel('Battery Remaining (%)', fontsize=11)
+    ax.set_title('Energy Efficiency', fontsize=12, fontweight='bold')
+    ax.grid(axis='y', alpha=0.3)
+    
+    # 4. Box plot of fitness distribution
+    ax = axes[1, 1]
+    data_for_box = [
+        [t['fitness'] for t in results[algo]] 
+        for algo in algorithms if algo in results
+    ]
+    
+    bp = ax.boxplot(data_for_box, labels=algorithms, patch_artist=True)
+    for patch, algo in zip(bp['boxes'], algorithms):
+        patch.set_facecolor(colors.get(algo, 'gray'))
+        patch.set_alpha(0.7)
+    
+    ax.set_ylabel('Fitness Score', fontsize=11)
+    ax.set_title('Fitness Distribution', fontsize=12, fontweight='bold')
+    ax.grid(axis='y', alpha=0.3)
+    
+    plt.suptitle('DAMES vs Baseline Algorithms', fontsize=14, fontweight='bold')
+    plt.tight_layout()
+    
+    os.makedirs('visualizations', exist_ok=True)
+    plt.savefig('visualizations/algorithm_comparison.png', dpi=150, bbox_inches='tight')
+    print("✓ Visualization saved to visualizations/algorithm_comparison.png")
+    plt.close()
