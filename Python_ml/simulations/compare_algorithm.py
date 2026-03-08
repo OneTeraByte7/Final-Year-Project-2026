@@ -408,16 +408,17 @@ def run_comparison(n_trials=5, sim_time=60.0, dt=0.1):
                   f"Tasks: {metrics['tasks_completed']}/{n_tasks}")
     
     # Load DAMES results from CSV if available
-    if os.path.exists('../data/simulation_results.csv'):
+    dames_csv_path = r'F:\BTech Project\Python_ml\data\simulation_results.csv'
+    if os.path.exists(dames_csv_path):
         print("\n  Loading DAMES results from CSV...")
-        df_dames = pd.read_csv('../data/simulation_results.csv')
+        df_dames = pd.read_csv(dames_csv_path)
         
         dames_fitness = df_dames['fitness'].iloc[-1]
-        dames_tasks = df_dames['tasks_done'].iloc[-1] if 'tasks_done' in df_dames.columns else 8
+        dames_tasks = df_dames['tasks_done'].iloc[-1] if 'tasks_done' in df_dames.columns else 0
         dames_battery = df_dames['avg_battery'].iloc[-1]
         dames_collisions = df_dames['collisions_avoided'].iloc[-1] if 'collisions_avoided' in df_dames.columns else 0
         
-        # Repeat for n_trials
+        # Repeat for n_trials to match other algorithms
         for _ in range(n_trials):
             results['DAMES'].append({
                 'fitness': dames_fitness,
@@ -425,6 +426,10 @@ def run_comparison(n_trials=5, sim_time=60.0, dt=0.1):
                 'avg_battery': dames_battery,
                 'collisions_avoided': dames_collisions
             })
+        print(f"  DAMES loaded: Fitness: {dames_fitness:.3f}, Tasks: {dames_tasks}/8")
+    else:
+        print(f"\n  Warning: DAMES results not found at {dames_csv_path}")
+        print("  Run your C++ simulation first to generate simulation_results.csv")
     
     return results
 
@@ -546,7 +551,7 @@ def plot_comparison(results, stats):
         for algo in algorithms if algo in results
     ]
     
-    bp = ax.boxplot(data_for_box, labels=algorithms, patch_artist=True)
+    bp = ax.boxplot(data_for_box, tick_labels=algorithms, patch_artist=True)
     for patch, algo in zip(bp['boxes'], algorithms):
         patch.set_facecolor(colors.get(algo, 'gray'))
         patch.set_alpha(0.7)

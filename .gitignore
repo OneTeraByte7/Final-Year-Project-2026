@@ -1,4 +1,62 @@
+# Python virtual environment
 .venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE and editor files
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Model files
 models/
+*.h5
+*.pkl
+*.joblib
+
+# Large data files
+*.csv
+!Python_ml/data/*.csv
+
+# Visualizations
 visualizations/*.html
+visualizations/*.png
+
+# Compiled files
+*.exe
+*.o
+*.obj
+*.dll
+*.so
+*.dylib
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Batch scripts (if needed)
+*.bat
+
+# PDF files (if large)
+*.pdf
+
+# Results and output
+optimization_results.csv
+algorithm_comparison.csv
+parameter_test_results.txt
+best_parameters.json
+parameter_suggestions.json
+
+# Shared temporary files
+Shared/realtime_positions.txt
+Shared/DAMES_Optimized.cpp
