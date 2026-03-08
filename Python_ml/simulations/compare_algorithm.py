@@ -191,3 +191,51 @@ class BoidsSwarm:
         
         self.collisions_avoided = 0
         self.tasks_completed = 0
+        
+    def allocate_tasks(self, tasks: List[Task]):
+        """Random task allocation"""
+        self.tasks = tasks
+        available_drones = list(self.drones)
+        np.random.shuffle(available_drones)
+        
+        for i, task in enumerate(tasks):
+            if i < len(available_drones):
+                available_drones[i].assigned_task = task
+    
+    def calculate_boids_force(self, drone: Drone) -> Vec3D:
+        """Calculate Boids steering force"""
+        
+        separation = Vec3D(0, 0, 0)
+        alignment = Vec3D(0, 0, 0)
+        cohesion = Vec3D(0, 0, 0)
+        neighbors = 0
+        
+        for other in self.drones:
+            if other.id == drone.id:
+                continue
+            
+            dist = drone.position.distance_to(other.position)
+            
+            if dist < self.perception_radius:
+                # Cohesion: move toward average position
+                cohesion = cohesion + other.position
+                
+                # Alignment: match velocity
+                alignment = alignment + other.velocity
+                
+                neighbors += 1
+                
+                # Separation: avoid crowding
+                if dist < 5.0 and dist > 0.01:
+                    diff = drone.position - other.position
+                    separation = separation + diff / (dist * dist)
+        
+        if neighbors > 0:
+            cohesion = (cohesion / neighbors) - drone.position
+            alignment = (alignment / neighbors) - drone.velocity
+        
+        force = separation * self.separation_weight + \
+                alignment * self.alignment_weight + \
+                cohesion * self.cohesion_weight
+        
+        return force
