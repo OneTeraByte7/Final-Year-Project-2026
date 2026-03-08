@@ -34,3 +34,13 @@ class Vec3D:
     
     def distance(self, other):
         return (self - other).norm()
+    
+    
+@dataclass
+class Task:
+    id: int
+    location: Vec3D
+    priority: float
+    completed: bool = False
+    completion_time: float = -1
+    
