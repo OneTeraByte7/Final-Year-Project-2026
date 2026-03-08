@@ -274,3 +274,6 @@ class BoidsSwarm:
             'avg_battery': avg_battery,
             'collisions_avoided': self.collisions_avoided
         }
+        
+"Baseline3: Random Assigment"
+
