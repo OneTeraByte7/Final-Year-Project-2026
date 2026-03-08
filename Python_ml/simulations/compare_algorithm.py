@@ -558,3 +558,39 @@ def plot_comparison(results, stats):
     plt.savefig('visualizations/algorithm_comparison.png', dpi=150, bbox_inches='tight')
     print("✓ Visualization saved to visualizations/algorithm_comparison.png")
     plt.close()
+    
+
+def main():
+    """Run full comparison"""
+    
+    n_trials = 5
+    
+    print("\nThis will run comparative tests between:")
+    print("  • DAMES (your algorithm)")
+    print("  • Pure PSO")
+    print("  • Pure Boids")
+    print("  • Random Assignment")
+    print(f"\nEstimated time: {n_trials * 4 * 1:.0f} minutes")
+    
+    response = input("\nContinue? (y/n): ")
+    if response.lower() != 'y':
+        print("Comparison cancelled")
+        return
+    
+    # Run comparison
+    results = run_comparison(n_trials=n_trials, sim_time=60.0)
+    
+    # Generate report
+    generate_comparison_report(results)
+    
+    print("\n" + "="*60)
+    print("COMPARISON COMPLETE!")
+    print("="*60)
+    print("\nFiles generated:")
+    print("  • algorithm_comparison.csv")
+    print("  • visualizations/algorithm_comparison.png")
+    print("\n✨ Use these results in your paper/presentation!")
+
+
+if __name__ == '__main__':
+    main()
