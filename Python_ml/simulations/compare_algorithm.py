@@ -239,3 +239,38 @@ class BoidsSwarm:
                 cohesion * self.cohesion_weight
         
         return force
+    
+    def update(self, dt: float):
+        """Boids update step"""
+        
+        for drone in self.drones:
+            # Apply Boids force
+            boids_force = self.calculate_boids_force(drone)
+            
+            # If assigned task, add attraction to task
+            if drone.assigned_task and not drone.assigned_task.completed:
+                task_attraction = (drone.assigned_task.location - drone.position) * 0.5
+                total_force = boids_force + task_attraction
+            else:
+                total_force = boids_force
+            
+            drone.velocity = drone.velocity + total_force * dt
+            drone.update_position(dt)
+            
+            # Check task completion
+            if drone.assigned_task and not drone.assigned_task.completed:
+                if drone.position.distance_to(drone.assigned_task.location) < 7.0:
+                    drone.assigned_task.completed = True
+                    self.tasks_completed += 1
+    
+    def get_metrics(self):
+        avg_battery = np.mean([d.battery for d in self.drones])
+        fitness = (self.tasks_completed / max(len(self.tasks), 1)) * 0.7 + \
+                 (avg_battery / 100.0) * 0.3
+        
+        return {
+            'fitness': fitness,
+            'tasks_completed': self.tasks_completed,
+            'avg_battery': avg_battery,
+            'collisions_avoided': self.collisions_avoided
+        }
