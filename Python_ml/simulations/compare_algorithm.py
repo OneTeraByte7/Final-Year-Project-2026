@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import time
+import math
 from dataclasses import dataclass
 from typing import List, Tuple
 import os
@@ -27,6 +28,9 @@ class Vec3D:
         return Vec3D(self.x / scalar, self.y / scalar, self.z / scalar)
     
     def norm(self):
+        return math.sqrt(self.x**2 + self.y**2 + self.z**2)
+    
+    def normalized(self):
         n = self.norm()
         if n < 1e-9:
             return Vec3D(0, 0, 0)
@@ -52,7 +56,7 @@ class Drone:
         self.battery = 100.0
         self.assigned_task = None
         
-        self.max_el = 5.0
+        self.max_vel = 5.0
         self.battery_drain_rate = 0.08
         
     def update_battery(self, dt):
@@ -60,7 +64,7 @@ class Drone:
         self.battery = max(0, self.battery - drain)
         
     def move_toward(self, target: Vec3D, dt:float):
-        direction = target = self.position
+        direction = target - self.position
         dist = direction.norm()
         
         if dist > 2.0:
@@ -127,7 +131,7 @@ class PSOSwarm:
     def update(self, dt: float):
         for i, drone in enumerate(self.drones):
             if drone.assigned_task and not drone.assigned_task.completed:
-                fitness = -drone.position.distance_to(drone.asisgned_task.location)
+                fitness = -drone.position.distance(drone.assigned_task.location)
                 
                 if fitness > self.personal_best_scores[i]:
                     self.personal_best_scores[i] = fitness
@@ -149,8 +153,8 @@ class PSOSwarm:
             drone.update_position(dt)
             
             if drone.assigned_task and not drone.assigned_task.completed:
-                if drone.position.distance_to(drone.assigned_tasks.location) < 7.0:
-                    drone.assigned_tasks.completed = True
+                if drone.position.distance(drone.assigned_task.location) < 7.0:
+                    drone.assigned_task.completed = True
                     self.tasks_completed += 1
                     
     def get_metrics(self):
@@ -163,7 +167,7 @@ class PSOSwarm:
             'fitness': fitness,
             'tasks_completed': self.tasks_completed,
             'avg_battery': avg_battery,
-            'collision_avoided': self.collisions_avoided
+            'collisions_avoided': self.collisions_avoided
         }
         
 "Baseline 2: Pure Boids"
@@ -214,7 +218,7 @@ class BoidsSwarm:
             if other.id == drone.id:
                 continue
             
-            dist = drone.position.distance_to(other.position)
+            dist = drone.position.distance(other.position)
             
             if dist < self.perception_radius:
                 # Cohesion: move toward average position
@@ -259,7 +263,7 @@ class BoidsSwarm:
             
             # Check task completion
             if drone.assigned_task and not drone.assigned_task.completed:
-                if drone.position.distance_to(drone.assigned_task.location) < 7.0:
+                if drone.position.distance(drone.assigned_task.location) < 7.0:
                     drone.assigned_task.completed = True
                     self.tasks_completed += 1
     
@@ -312,7 +316,7 @@ class RandomSwarm:
             if drone.assigned_task and not drone.assigned_task.completed:
                 drone.move_toward(drone.assigned_task.location, dt)
                 
-                if drone.position.distance_to(drone.assigned_task.location) < 7.0:
+                if drone.position.distance(drone.assigned_task.location) < 7.0:
                     drone.assigned_task.completed = True
                     self.tasks_completed += 1
             else:
