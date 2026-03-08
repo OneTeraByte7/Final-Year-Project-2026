@@ -423,3 +423,63 @@ def run_comparison(n_trials=5, sim_time=60.0, dt=0.1):
             })
     
     return results
+
+
+def generate_comparison_report(results):
+    """Generate comparison charts and statistics"""
+    
+    print("\n" + "="*60)
+    print("COMPARISON RESULTS")
+    print("="*60)
+    
+    # Calculate statistics
+    stats = {}
+    for algo, trials in results.items():
+        if not trials:
+            continue
+        
+        stats[algo] = {
+            'fitness_mean': np.mean([t['fitness'] for t in trials]),
+            'fitness_std': np.std([t['fitness'] for t in trials]),
+            'tasks_mean': np.mean([t['tasks_completed'] for t in trials]),
+            'tasks_std': np.std([t['tasks_completed'] for t in trials]),
+            'battery_mean': np.mean([t['avg_battery'] for t in trials]),
+            'battery_std': np.std([t['avg_battery'] for t in trials]),
+            'collisions_mean': np.mean([t['collisions_avoided'] for t in trials]),
+        }
+    
+    # Print table
+    print(f"\n{'Algorithm':<12} {'Fitness':<15} {'Tasks Done':<15} {'Battery %':<15} {'Collisions':<12}")
+    print("-" * 70)
+    
+    for algo in ['DAMES', 'PSO', 'Boids', 'Random']:
+        if algo in stats:
+            s = stats[algo]
+            print(f"{algo:<12} "
+                  f"{s['fitness_mean']:.3f} ± {s['fitness_std']:.3f}    "
+                  f"{s['tasks_mean']:.1f} ± {s['tasks_std']:.1f}       "
+                  f"{s['battery_mean']:.1f} ± {s['battery_std']:.1f}       "
+                  f"{s['collisions_mean']:.0f}")
+    
+    # Calculate improvement percentages
+    if 'DAMES' in stats and 'PSO' in stats:
+        pso_fitness = stats['PSO']['fitness_mean']
+        dames_fitness = stats['DAMES']['fitness_mean']
+        improvement = ((dames_fitness - pso_fitness) / pso_fitness) * 100
+        
+        print(f"\n💡 DAMES Improvement over PSO: {improvement:+.1f}%")
+    
+    # Create visualizations
+    plot_comparison(results, stats)
+    
+    # Save to CSV
+    rows = []
+    for algo, trials in results.items():
+        for i, trial in enumerate(trials):
+            row = {'algorithm': algo, 'trial': i+1}
+            row.update(trial)
+            rows.append(row)
+    
+    df = pd.DataFrame(rows)
+    df.to_csv('algorithm_comparison.csv', index=False)
+    print(f"\n✓ Results saved to algorithm_comparison.csv")
