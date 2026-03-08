@@ -55,3 +55,25 @@ class Drone:
         self.max_el = 5.0
         self.battery_drain_rate = 0.08
         
+    def update_battery(self, dt):
+        drain = self.battery_drain_rate * dt + 0.01 * self.velocity.norm() * dt
+        self.battery = max(0, self.battery - drain)
+        
+    def move_toward(self, target: Vec3D, dt:float):
+        direction = target = self.position
+        dist = direction.norm()
+        
+        if dist > 2.0:
+            desired_vel = direction.normalized() * min(self.max_vel, dist / dt)
+            self.velocity = desired_vel
+        else:
+            self.velocity = Vec3D(0, 0, 0)
+            
+        self.position = self.position + self.velocity * dt
+        
+    def update_position(self, dt):
+        if self.velocity.norm() > self.max_vel:
+            self.velocity = self.velocity.normalized() * self.max_vel
+            
+        self.position = self.position + self.velocity * dt
+        self.update_battery(dt)
