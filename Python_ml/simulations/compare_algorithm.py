@@ -277,3 +277,62 @@ class BoidsSwarm:
         
 "Baseline3: Random Assigment"
 
+class RandomSwarm:
+    """Random task assignment baseline"""
+    
+    def __init__(self, n_drones: int, workspace_min: Vec3D, workspace_max: Vec3D):
+        self.drones = []
+        self.tasks = []
+        
+        for i in range(n_drones):
+            pos = Vec3D(
+                np.random.uniform(workspace_min.x, workspace_max.x),
+                np.random.uniform(workspace_min.y, workspace_max.y),
+                np.random.uniform(workspace_min.z, workspace_max.z)
+            )
+            self.drones.append(Drone(i, pos))
+        
+        self.collisions_avoided = 0
+        self.tasks_completed = 0
+    
+    def allocate_tasks(self, tasks: List[Task]):
+        """Completely random assignment"""
+        self.tasks = tasks
+        available_drones = list(self.drones)
+        np.random.shuffle(available_drones)
+        
+        for i, task in enumerate(tasks):
+            if i < len(available_drones):
+                available_drones[i].assigned_task = task
+    
+    def update(self, dt: float):
+        """Simple direct movement to assigned task"""
+        
+        for drone in self.drones:
+            if drone.assigned_task and not drone.assigned_task.completed:
+                drone.move_toward(drone.assigned_task.location, dt)
+                
+                if drone.position.distance_to(drone.assigned_task.location) < 7.0:
+                    drone.assigned_task.completed = True
+                    self.tasks_completed += 1
+            else:
+                # Random walk if no task
+                if np.random.random() < 0.1:
+                    drone.velocity = Vec3D(
+                        np.random.uniform(-2, 2),
+                        np.random.uniform(-2, 2),
+                        np.random.uniform(-1, 1)
+                    )
+                drone.update_position(dt)
+    
+    def get_metrics(self):
+        avg_battery = np.mean([d.battery for d in self.drones])
+        fitness = (self.tasks_completed / max(len(self.tasks), 1)) * 0.7 + \
+                 (avg_battery / 100.0) * 0.3
+        
+        return {
+            'fitness': fitness,
+            'tasks_completed': self.tasks_completed,
+            'avg_battery': avg_battery,
+            'collisions_avoided': self.collisions_avoided
+        }
