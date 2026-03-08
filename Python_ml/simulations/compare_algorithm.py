@@ -168,3 +168,26 @@ class PSOSwarm:
         
 "Baseline 2: Pure Boids"
 
+class BoidsSwarm:
+    """Pure Boids flocking algorithm"""
+    
+    def __init__(self, n_drones: int, workspace_min: Vec3D, workspace_max: Vec3D):
+        self.drones = []
+        self.tasks = []
+        
+        for i in range(n_drones):
+            pos = Vec3D(
+                np.random.uniform(workspace_min.x, workspace_max.x),
+                np.random.uniform(workspace_min.y, workspace_max.y),
+                np.random.uniform(workspace_min.z, workspace_max.z)
+            )
+            self.drones.append(Drone(i, pos))
+        
+        # Boids parameters
+        self.separation_weight = 2.0
+        self.alignment_weight = 1.0
+        self.cohesion_weight = 1.0
+        self.perception_radius = 20.0
+        
+        self.collisions_avoided = 0
+        self.tasks_completed = 0
