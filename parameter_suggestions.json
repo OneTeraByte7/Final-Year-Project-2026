@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-03-08T14:10:28.418282",
+  "parameter_sets": [
+    {
+      "name": "Baseline",
+      "num_drones": 25,
+      "cluster_size": 5,
+      "coh_weight": 1.2,
+      "sep_weight": 2.5,
+      "ali_weight": 0.8,
+      "col_radius": 3.0,
+      "comm_range": 70.0
+    },
+    {
+      "name": "Variant_1",
+      "num_drones": 23,
+      "cluster_size": 5,
+      "coh_weight": 1.31,
+      "sep_weight": 2.9,
+      "ali_weight": 0.61,
+      "col_radius": 2.73,
+      "comm_range": 61.5
+    },
+    {
+      "name": "Variant_2",
+      "num_drones": 28,
+      "cluster_size": 5,
+      "coh_weight": 1.3,
+      "sep_weight": 2.03,
+      "ali_weight": 1.18,
+      "col_radius": 3.75,
+      "comm_range": 65.3
+    },
+    {
+      "name": "Variant_3",
+      "num_drones": 21,
+      "cluster_size": 4,
+      "coh_weight": 1.01,
+      "sep_weight": 2.79,
+      "ali_weight": 0.8,
+      "col_radius": 2.94,
+      "comm_range": 75.3
+    },
+    {
+      "name": "Variant_4",
+      "num_drones": 21,
+      "cluster_size": 4,
+      "coh_weight": 1.06,
+      "sep_weight": 2.68,
+      "ali_weight": 1.05,
+      "col_radius": 2.8,
+      "comm_range": 72.9
+    },
+    {
+      "name": "Variant_5",
+      "num_drones": 25,
+      "cluster_size": 4,
+      "coh_weight": 1.23,
+      "sep_weight": 2.26,
+      "ali_weight": 0.55,
+      "col_radius": 3.92,
+      "comm_range": 84.1
+    },
+    {
+      "name": "Variant_6",
+      "num_drones": 28,
+      "cluster_size": 4,
+      "coh_weight": 0.87,
+      "sep_weight": 3.03,
+      "ali_weight": 0.81,
+      "col_radius": 2.68,
+      "comm_range": 72.4
+    },
+    {
+      "name": "Variant_7",
+      "num_drones": 20,
+      "cluster_size": 5,
+      "coh_weight": 0.98,
+      "sep_weight": 2.99,
+      "ali_weight": 0.72,
+      "col_radius": 3.28,
+      "comm_range": 73.7
+    },
+    {
+      "name": "Variant_8",
+      "num_drones": 21,
+      "cluster_size": 5,
+      "coh_weight": 1.34,
+      "sep_weight": 3.41,
+      "ali_weight": 1.13,
+      "col_radius": 3.4,
+      "comm_range": 83.0
+    },
+    {
+      "name": "Variant_9",
+      "num_drones": 20,
+      "cluster_size": 4,
+      "coh_weight": 0.83,
+      "sep_weight": 2.49,
+      "ali_weight": 0.77,
+      "col_radius": 2.91,
+      "comm_range": 80.7
+    }
+  ],
+  "instructions": "Manually update v3_code.cpp with each set and record results"
+}

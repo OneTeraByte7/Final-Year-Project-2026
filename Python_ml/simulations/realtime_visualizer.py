@@ -19,15 +19,15 @@ ROLE_COLORS = {
     4: '#073B4C',
 }
 
-ROLE_NAMES = {0: 'Leader', 1: 'Scout', 2: 'Realy', 4: 'Standby'}
+ROLE_NAMES = {0: 'Leader', 1: 'Scout', 2: 'Relay', 3: 'Worker', 4: 'Standby'}
 
 class RealtimeVisualizer:
     def __init__(self):
         self.fig = plt.figure(figsize = (14, 10))
-        self.ax = self.fig.add_subplot(111, preojection = '3d')
+        self.ax = self.fig.add_subplot(111, projection = '3d')
         
-        self.drone_position = {}
-        selfdrone_roles = {}
+        self.drone_positions = {}
+        self.drone_roles = {}
         self.drone_trails = {}
         
         self.current_time = 0.0
@@ -38,9 +38,10 @@ class RealtimeVisualizer:
         
         self.setup_plot()
         
-        self.time_text = self.ax.text2D(0.02, 0.98, '', transform = self.ax.transAxes),fontsize = 12, verticalalignment = 'top', bbox = dict(boxstyle = 'round', facecolor = 'wheat', alpha = 0.8)
+        # Use fig.text instead of ax.text2D for persistent text
+        self.time_text = self.fig.text(0.02, 0.98, '', fontsize = 12, verticalalignment = 'top', bbox = dict(boxstyle = 'round', facecolor = 'wheat', alpha = 0.8))
         
-        self.stats_text = self.ax.text2D(0.02, 0.88, '', transform = self.ax.transAxes, fontsize = 10, verticalalignment = 'top', bbox = dict(boxstyle = 'round', facecolor = 'lightblue', alpha = 0.8))
+        self.stats_text = self.fig.text(0.02, 0.88, '', fontsize = 10, verticalalignment = 'top', bbox = dict(boxstyle = 'round', facecolor = 'lightblue', alpha = 0.8))
         
         print("=" * 60)
         print("Real-Time Dames Visualisation")
@@ -53,7 +54,7 @@ class RealtimeVisualizer:
         self.ax.set_xlabel('X Position (m)', fontsize = 10)
         self.ax.set_ylabel('Y Position (m)', fontsize = 10)
         self.ax.set_zlabel('Z Position (m)', fontsize = 10)
-        self.ax.set_titke('DAMES Swarm - Real-Time Simulation', fontsize = 14, fontweight = 'bold')
+        self.ax.set_title('DAMES Swarm - Real-Time Simulation', fontsize = 14, fontweight = 'bold')
         
         self.ax.set_xlim([-100, 100])
         self.ax.set_ylim([-100, 100])
@@ -76,7 +77,7 @@ class RealtimeVisualizer:
             header = lines[0].strip().split(',')
             if len(header) >= 5:
                 self.current_time = float(header[0])
-                self.fitness = float[header[1]]
+                self.fitness = float(header[1])
                 self.battery = float(header[2])
                 self.tasks_done = int(header[3])
                 self.collision = int(header[4])
@@ -104,16 +105,16 @@ class RealtimeVisualizer:
             return
 
         self.ax.clear()
-        self.setup.plot()
+        self.setup_plot()
         
         for drone_id, (x, y, z) in self.drone_positions.items():
             role = self.drone_roles.get(drone_id, 0)
             color = ROLE_COLORS.get(role, '#000000')
             
             self.ax.scatter([x], [y], [z],
-                            c = color, s = 100, alpha = 0.9,
+                            color = color, s = 100, alpha = 0.9,
                             edgecolors = 'black', linewidth = 1,
-                            makers = 'o')
+                            marker = 'o')
             
             if drone_id in self.drone_trails and len(self.drone_trails[drone_id]) > 1:
                 trail = list(self.drone_trails[drone_id])
@@ -121,41 +122,40 @@ class RealtimeVisualizer:
                 trail_y = [p[1] for p in trail]
                 trail_z = [p[2] for p in trail]
                 
-                for i in range(len(trail) - 1):
-                    alpha = (i+1)/len(trail) * 0.3
-                    self.ax.plot(trail_x[i:i+2], trail_y[i:i+2], trail_z[i:i+2],
-                                 c = color, alpha = alpha, linewidth = 1)
+                # Plot entire trail at once instead of segments
+                self.ax.plot(trail_x, trail_y, trail_z,
+                             color = color, alpha = 0.3, linewidth = 1)
                     
-            self.time_text.set_text(f'Time: {self.current_time:.1f}s')
+        self.time_text.set_text(f'Time: {self.current_time:.1f}s')
+        
+        role_counts = {0:0, 1:0, 2:0, 3:0, 4:0}
+        for role in self.drone_roles.values():
+            role_counts[role]  = role_counts.get(role, 0) + 1
             
-            role_counts = {0:0, 1:0, 2:0, 3:0, 4:0}
-            for role in self.drone_roles.values():
-                role_counts[role]  = role_counts.get(role, 0) + 1
-                
-                stats = f'Fitness: {self.fitness:.3f}\n'
-                stats += f'Battery: {self.battery:.1f}%\n'
-                stats += f'Tasks: {self.tasks_done}/8\n'
-                stats += f'Collision Avoided: {self.collisions}\n'
-                stats += f'\n Role Distribution:\n'
-                for role_id, count in role_counts.items():
-                    if count > 0:
-                        stats += f'{ROLE_NAMES[role_id]}: {count}\n'
-                
-                self.stats_text.set_text(stats)
-                
-                # Custom legend
-                from matplotlib.patches import Patch
-                legend_elements = [Patch(facecolor=ROLE_COLORS[i], label=ROLE_NAMES[i]) 
-                                for i in range(5) if role_counts[i] > 0]
-                self.ax.legend(handles=legend_elements, loc='upper right', 
-                            framealpha=0.9, fontsize=9)
-            
-            def run(self):
-                """Start real-time visualization"""
-                anim = FuncAnimation(self.fig, self.update_plot, 
-                                interval=UPDATE_INTERVAL, 
-                                blit=False, cache_frame_data=False)
-                plt.show()
+        stats = f'Fitness: {self.fitness:.3f}\n'
+        stats += f'Battery: {self.battery:.1f}%\n'
+        stats += f'Tasks: {self.tasks_done}/8\n'
+        stats += f'Collision Avoided: {self.collision}\n'
+        stats += f'\n Role Distribution:\n'
+        for role_id, count in role_counts.items():
+            if count > 0:
+                stats += f'{ROLE_NAMES[role_id]}: {count}\n'
+        
+        self.stats_text.set_text(stats)
+        
+        # Custom legend
+        from matplotlib.patches import Patch
+        legend_elements = [Patch(facecolor=ROLE_COLORS[i], label=ROLE_NAMES[i]) 
+                        for i in range(5) if role_counts[i] > 0]
+        self.ax.legend(handles=legend_elements, loc='upper right', 
+                    framealpha=0.9, fontsize=9)
+    
+    def run(self):
+        """Start real-time visualization"""
+        anim = FuncAnimation(self.fig, self.update_plot, 
+                        interval=UPDATE_INTERVAL, 
+                        blit=False, cache_frame_data=False)
+        plt.show()
                 
 def main():
     visualizer = RealtimeVisualizer()

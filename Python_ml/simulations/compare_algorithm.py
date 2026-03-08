@@ -110,7 +110,7 @@ class PSOSwarm:
         
         for task in sorted(tasks, key = lambda t: -t.priority):
             best_drone = None
-            best_dist = float('int')
+            best_dist = float('inf')
             
             for drone in self.drones:
                 if drone.id in assigned:
