@@ -101,31 +101,46 @@ class ParameterOptimizer:
             # Create modified C++ file
             cpp_file = self.create_cpp_with_params(params)
             
-            # Compile
-            compile_cmd = f'g++ {cpp_file} -o DAMES_Temp -std=c++98 -O2'
+            # Compile with MinGW
+            gpp_path = r'D:\MinGW\bin\g++.exe'
+            temp_exe = os.path.join(r'F:\BTech Project\Shared', 'DAMES_Temp.exe')
+            
+            compile_cmd = f'"{gpp_path}" "{cpp_file}" -o "{temp_exe}" -std=c++98 -O2'
             result = subprocess.run(compile_cmd, shell=True, 
                                   capture_output=True, text=True, timeout=30)
             
             if result.returncode != 0:
-                print(f"Compilation failed: {result.stderr}")
+                print(f"Compilation failed!")
+                print(f"Command: {compile_cmd}")
+                print(f"Return code: {result.returncode}")
+                if result.stderr:
+                    print(f"STDERR: {result.stderr[:500]}")
+                if result.stdout:
+                    print(f"STDOUT: {result.stdout[:500]}")
+                return -1.0
+            
+            # Verify exe was created
+            if not os.path.exists(temp_exe):
+                print(f"ERROR: Compilation succeeded but {temp_exe} not found!")
                 return -1.0
             
             # Run simulation
-            if os.name == 'nt':  # Windows
-                run_cmd = 'DAMES_Temp.exe'
-            else:  # Linux/Mac
-                run_cmd = './DAMES_Temp'
-            
-            result = subprocess.run(run_cmd, shell=True,
-                                  capture_output=True, text=True, timeout=60)
+            result = subprocess.run(temp_exe, shell=True,
+                                  capture_output=True, text=True, timeout=60, 
+                                  cwd=r'F:\BTech Project\Shared')
             
             if result.returncode != 0:
-                print(f"Simulation failed: {result.stderr}")
+                print(f"Simulation failed!")
+                if result.stderr:
+                    print(f"STDERR: {result.stderr[:500]}")
+                if result.stdout:
+                    print(f"STDOUT: {result.stdout[:200]}")
                 return -1.0
             
             # Parse results from CSV
-            if os.path.exists('simulation_results.csv'):
-                df = pd.read_csv('simulation_results.csv')
+            csv_path = r'F:\BTech Project\Shared\simulation_results.csv'
+            if os.path.exists(csv_path):
+                df = pd.read_csv(csv_path)
                 
                 # Optimization objective: weighted combination
                 final_fitness = df['fitness'].iloc[-1]
@@ -148,9 +163,14 @@ class ParameterOptimizer:
             return -1.0
         
         finally:
-            # Cleanup
-            for f in ['DAMES_Optimized.cpp', 'DAMES_Temp', 'DAMES_Temp.exe',
-                     'simulation_results.csv', 'ml_training_data.csv']:
+            # Cleanup temp files
+            cleanup_files = [
+                r'F:\BTech Project\Shared\DAMES_Temp.exe',
+                r'F:\BTech Project\Shared\simulation_results.csv',
+                r'F:\BTech Project\Shared\ml_training_data.csv',
+                r'F:\BTech Project\Shared\realtime_positions.txt'
+            ]
+            for f in cleanup_files:
                 if os.path.exists(f):
                     try:
                         os.remove(f)
@@ -257,6 +277,11 @@ class ParameterOptimizer:
     def generate_report(self, best_params, best_score):
         """Generate optimization report with visualizations"""
         
+        # Create timestamped results directory
+        timestamp = datetime.now().strftime('%Y-%m-%d_%H%M%S')
+        results_dir = os.path.join(r'F:\BTech Project\testing_results', timestamp)
+        os.makedirs(results_dir, exist_ok=True)
+        
         print("\n" + "="*60)
         print("OPTIMIZATION COMPLETE!")
         print("="*60)
@@ -271,23 +296,25 @@ class ParameterOptimizer:
         
         # Save results
         df = pd.DataFrame(self.results_history)
-        df.to_csv('optimization_results.csv', index=False)
-        print(f"\n✓ Results saved to optimization_results.csv")
+        csv_path = os.path.join(results_dir, 'optimization_results.csv')
+        df.to_csv(csv_path, index=False)
+        print(f"\n✓ Results saved to {csv_path}")
         
         # Save best parameters as JSON
-        with open('best_parameters.json', 'w') as f:
+        json_path = os.path.join(results_dir, 'best_parameters.json')
+        with open(json_path, 'w') as f:
             json.dump(best_params, f, indent=2)
-        print(f"✓ Best parameters saved to best_parameters.json")
+        print(f"✓ Best parameters saved to {json_path}")
         
         # Generate plots
-        self.plot_optimization_history()
-        self.plot_parameter_importance(df)
+        self.plot_optimization_history(results_dir)
+        self.plot_parameter_importance(df, results_dir)
         
-        print(f"\n✓ Visualizations saved to visualizations/")
+        print(f"\n✓ All files saved to: testing_results/{os.path.basename(results_dir)}/")
         
         return df
     
-    def plot_optimization_history(self):
+    def plot_optimization_history(self, results_dir):
         """Plot score improvement over trials"""
         
         scores = [r['score'] for r in self.results_history]
@@ -304,11 +331,11 @@ class ParameterOptimizer:
         plt.legend()
         plt.grid(alpha=0.3)
         
-        os.makedirs('visualizations', exist_ok=True)
-        plt.savefig('visualizations/optimization_history.png', dpi=150, bbox_inches='tight')
+        png_path = os.path.join(results_dir, 'optimization_history.png')
+        plt.savefig(png_path, dpi=150, bbox_inches='tight')
         plt.close()
     
-    def plot_parameter_importance(self, df):
+    def plot_parameter_importance(self, df, results_dir):
         """Plot parameter vs score relationships"""
         
         fig, axes = plt.subplots(2, 4, figsize=(16, 8))
@@ -336,7 +363,8 @@ class ParameterOptimizer:
         
         plt.suptitle('Parameter Impact on Performance', fontsize=14, fontweight='bold')
         plt.tight_layout()
-        plt.savefig('visualizations/parameter_importance.png', dpi=150, bbox_inches='tight')
+        png_path = os.path.join(results_dir, 'parameter_importance.png')
+        plt.savefig(png_path, dpi=150, bbox_inches='tight')
         plt.close()
 
 
