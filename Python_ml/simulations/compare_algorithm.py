@@ -7,6 +7,8 @@ import math
 from dataclasses import dataclass
 from typing import List, Tuple
 import os
+import sys
+from datetime import datetime
 
 @dataclass
 class Vec3D:
@@ -437,6 +439,12 @@ def run_comparison(n_trials=5, sim_time=60.0, dt=0.1):
 def generate_comparison_report(results):
     """Generate comparison charts and statistics"""
     
+    # Create timestamped results directory first
+    timestamp = datetime.now().strftime('%Y-%m-%d_%H%M%S')
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    results_dir = os.path.join(base_dir, '..', 'testing_results', timestamp)
+    os.makedirs(results_dir, exist_ok=True)
+    
     print("\n" + "="*60)
     print("COMPARISON RESULTS")
     print("="*60)
@@ -479,7 +487,7 @@ def generate_comparison_report(results):
         print(f"\n💡 DAMES Improvement over PSO: {improvement:+.1f}%")
     
     # Create visualizations
-    plot_comparison(results, stats)
+    plot_comparison(results, stats, len(results[list(results.keys())[0]]), results_dir)
     
     # Save to CSV
     rows = []
@@ -490,11 +498,12 @@ def generate_comparison_report(results):
             rows.append(row)
     
     df = pd.DataFrame(rows)
-    df.to_csv('algorithm_comparison.csv', index=False)
-    print(f"\n✓ Results saved to algorithm_comparison.csv")
+    csv_path = os.path.join(results_dir, 'algorithm_comparison.csv')
+    df.to_csv(csv_path, index=False)
+    print(f"\n✓ Results saved to {csv_path}")
     
 
-def plot_comparison(results, stats):
+def plot_comparison(results, stats, n_trials, results_dir):
     """Create comparison visualizations"""
     
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
@@ -563,10 +572,41 @@ def plot_comparison(results, stats):
     plt.suptitle('DAMES vs Baseline Algorithms', fontsize=14, fontweight='bold')
     plt.tight_layout()
     
-    os.makedirs('visualizations', exist_ok=True)
-    plt.savefig('visualizations/algorithm_comparison.png', dpi=150, bbox_inches='tight')
-    print("✓ Visualization saved to visualizations/algorithm_comparison.png")
+    # Save to timestamped folder
+    png_path = os.path.join(results_dir, 'algorithm_comparison.png')
+    plt.savefig(png_path, dpi=150, bbox_inches='tight')
+    print(f"✓ Visualization saved to {png_path}")
     plt.close()
+    
+    # Save summary
+    summary_path = os.path.join(results_dir, 'test_summary.txt')
+    with open(summary_path, 'w') as f:
+        f.write("=" * 60 + "\n")
+        f.write(f"ALGORITHM COMPARISON TEST\n")
+        f.write("=" * 60 + "\n\n")
+        f.write(f"Test Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write(f"Number of Trials: {n_trials}\n")
+        f.write(f"Simulation Time: 60.0s per trial\n")
+        f.write(f"Algorithms Tested: {len(results)}\n\n")
+        f.write("Results Summary:\n")
+        f.write("-" * 60 + "\n")
+        for algo in results.keys():
+            if results[algo]:
+                avg_fitness = np.mean([r['fitness'] for r in results[algo]])
+                avg_tasks = np.mean([r['tasks_completed'] for r in results[algo]])
+                avg_battery = np.mean([r['avg_battery'] for r in results[algo]])
+                avg_collisions = np.mean([r['collisions_avoided'] for r in results[algo]])
+                f.write(f"\n{algo}:\n")
+                f.write(f"  Fitness: {avg_fitness:.3f}\n")
+                f.write(f"  Tasks Completed: {avg_tasks:.1f}/8\n")
+                f.write(f"  Avg Battery: {avg_battery:.1f}%\n")
+                f.write(f"  Collisions Avoided: {avg_collisions:.0f}\n")
+    
+    print(f"✓ Summary saved to {summary_path}")
+    
+    # Print final location
+    rel_path = os.path.relpath(results_dir, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    print(f"\n✓ All results archived to: {rel_path}")
     
 
 def main():
