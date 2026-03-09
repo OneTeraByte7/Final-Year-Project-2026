@@ -65,27 +65,27 @@ class ParameterOptimizer:
         
         with open(self.template_file, 'r') as f:
             code = f.read()
-            
-            
         
-        # Replace parameters in constructor
-        # Find DAMESAlgorithm constructor
-        replacements = {
-            'cluster_size_(5)': f'cluster_size_({int(params["cluster_size"])})',
-            'col_radius_(3.0)': f'col_radius_({params["col_radius"]:.2f})',
-            'coh_w_(1.2)': f'coh_w_({params["coh_weight"]:.2f})',
-            'sep_w_(2.5)': f'sep_w_({params["sep_weight"]:.2f})',
-            'ali_w_(0.8)': f'ali_w_({params["ali_weight"]:.2f})',
-        }
+        # Replace parameters in constructor using regex for robustness
+        import re
         
-        for old, new in replacements.items():
-            code = code.replace(old, new)
+        # Replace each parameter with regex to handle any existing value
+        code = re.sub(r'cluster_size_\(\d+\)', 
+                     f'cluster_size_({int(params["cluster_size"])})', code)
+        code = re.sub(r'col_radius_\([0-9.]+\)', 
+                     f'col_radius_({params["col_radius"]:.2f})', code)
+        code = re.sub(r'coh_w_\([0-9.]+\)', 
+                     f'coh_w_({params["coh_weight"]:.2f})', code)
+        code = re.sub(r'sep_w_\([0-9.]+\)', 
+                     f'sep_w_({params["sep_weight"]:.2f})', code)
+        code = re.sub(r'ali_w_\([0-9.]+\)', 
+                     f'ali_w_({params["ali_weight"]:.2f})', code)
         
         # Replace N and comm_range in main()
-        code = code.replace('const int    N        = 25;', 
-                           f'const int    N        = {int(params["num_drones"])};')
-        code = code.replace('comm_range_(70.0)',
-                           f'comm_range_({params["comm_range"]:.1f})')
+        code = re.sub(r'const int\s+N\s+=\s+\d+;', 
+                     f'const int    N        = {int(params["num_drones"])};', code)
+        code = re.sub(r'comm_range_\([0-9.]+\)',
+                     f'comm_range_({params["comm_range"]:.1f})', code)
         
         # Write modified code to Shared folder
         output_path = os.path.join(r'F:\BTech Project\Shared', output_file)
@@ -101,13 +101,16 @@ class ParameterOptimizer:
             # Create modified C++ file
             cpp_file = self.create_cpp_with_params(params)
             
-            # Compile with MinGW
+            # Compile with MinGW using cmd /c for proper encoding
             gpp_path = r'D:\MinGW\bin\g++.exe'
             temp_exe = os.path.join(r'F:\BTech Project\Shared', 'DAMES_Temp.exe')
             
-            compile_cmd = f'"{gpp_path}" "{cpp_file}" -o "{temp_exe}" -std=c++98 -O2'
+            # Use cmd /c with UTF-8 code page (same as VSCode uses)
+            # Removed -O2 as it was causing silent failures
+            compile_cmd = f'cmd /c "chcp 65001>nul && "{gpp_path}" -g "{cpp_file}" -o "{temp_exe}" -std=c++98"'
+            
             result = subprocess.run(compile_cmd, shell=True, 
-                                  capture_output=True, text=True, timeout=30)
+                                  capture_output=True, text=True, timeout=60)
             
             if result.returncode != 0:
                 print(f"Compilation failed!")
