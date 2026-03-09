@@ -2,7 +2,7 @@
 Simple Parameter Suggestions for DAMES Algorithm
 Generates parameter combinations to test manually
 """
-
+import os
 import numpy as np
 import json
 from datetime import datetime
@@ -68,6 +68,11 @@ def generate_parameter_sets(n_sets=10):
         print(f"  Collision Radius: {params['col_radius']:.2f}, Comm Range: {params['comm_range']:.1f}")
         print()
     
+    # Create timestamped results directory
+    timestamp = datetime.now().strftime('%Y-%m-%d_%H%M%S')
+    results_dir = os.path.join('F:/BTech Project/testing_results', timestamp)
+    os.makedirs(results_dir, exist_ok=True)
+    
     # Save to file
     output = {
         'generated_at': datetime.now().isoformat(),
@@ -75,7 +80,8 @@ def generate_parameter_sets(n_sets=10):
         'instructions': 'Manually update v3_code.cpp with each set and record results'
     }
     
-    with open('F:/BTech Project/parameter_suggestions.json', 'w') as f:
+    json_path = os.path.join(results_dir, 'parameter_suggestions.json')
+    with open(json_path, 'w') as f:
         json.dump(output, f, indent=2)
     
     print("=" * 60)
@@ -96,16 +102,17 @@ def generate_parameter_sets(n_sets=10):
     print()
     print("2. Compare results to find best configuration")
     print()
-    print(f"✓ Parameter sets saved to: parameter_suggestions.json")
+    print(f"✓ Parameter sets saved to: {json_path}")
     print()
     
     # Create a comparison table template
-    create_results_template(param_sets)
+    create_results_template(param_sets, results_dir)
 
-def create_results_template(param_sets):
+def create_results_template(param_sets, results_dir):
     """Create a template for recording results"""
     
-    with open('F:/BTech Project/parameter_test_results.txt', 'w') as f:
+    txt_path = os.path.join(results_dir, 'parameter_test_results.txt')
+    with open(txt_path, 'w') as f:
         f.write("DAMES Parameter Testing Results\n")
         f.write("=" * 80 + "\n\n")
         f.write("Record your results for each parameter set:\n\n")
@@ -121,7 +128,8 @@ def create_results_template(param_sets):
             f.write(f"  Collisions Avoided: _____\n")
             f.write(f"  Notes: ________________________________________________\n")
     
-    print(f"✓ Results template saved to: parameter_test_results.txt")
+    print(f"✓ Results template saved to: {txt_path}")
+    print(f"\n✓ All files saved to: testing_results/{os.path.basename(results_dir)}/")
     print()
 
 if __name__ == '__main__':
