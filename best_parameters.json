@@ -1,9 +1,0 @@
-{
-  "num_drones": 15,
-  "cluster_size": 3,
-  "coh_weight": 1.2233711867012729,
-  "sep_weight": 3.9414487661200313,
-  "ali_weight": 1.2588026910799293,
-  "col_radius": 4.761210838220473,
-  "comm_range": 51.142566787784446
-}
