@@ -26,6 +26,10 @@ models/
 visualizations/*.html
 visualizations/*.png
 
+# Testing results (keep structure, ignore content)
+testing_results/*/
+!testing_results/README.md
+
 # Compiled files
 *.exe
 *.o
@@ -50,7 +54,7 @@ desktop.ini
 # PDF files (if large)
 *.pdf
 
-# Results and output
+# Results and output (root level - will be archived)
 optimization_results.csv
 algorithm_comparison.csv
 parameter_test_results.txt
