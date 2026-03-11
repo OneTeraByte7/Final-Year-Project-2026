@@ -101,20 +101,32 @@ class ParameterOptimizer:
             # Create modified C++ file
             cpp_file = self.create_cpp_with_params(params)
             
-            # Compile with MinGW using cmd /c for proper encoding
+            # Compile with MinGW directly (no cmd /c wrapper)
             gpp_path = r'D:\MinGW\bin\g++.exe'
             temp_exe = os.path.join(r'F:\BTech Project\Shared', 'DAMES_Temp.exe')
             
-            # Use cmd /c with UTF-8 code page (same as VSCode uses)
-            # Removed -O2 as it was causing silent failures
-            compile_cmd = f'cmd /c "chcp 65001>nul && "{gpp_path}" -g "{cpp_file}" -o "{temp_exe}" -std=c++98"'
+            # Call g++ directly with proper arguments
+            compile_cmd = [
+                gpp_path,
+                '-g',
+                cpp_file,
+                '-o',
+                temp_exe,
+                '-std=gnu++98',
+                '-O2'
+            ]
             
-            result = subprocess.run(compile_cmd, shell=True, 
-                                  capture_output=True, text=True, timeout=60)
+            # Add MinGW to PATH for this process
+            env = os.environ.copy()
+            env['PATH'] = r'D:\MinGW\bin;' + env.get('PATH', '')
+            
+            result = subprocess.run(compile_cmd, 
+                                  capture_output=True, text=True, 
+                                  timeout=120, env=env)  # Increased timeout to 120s
             
             if result.returncode != 0:
                 print(f"Compilation failed!")
-                print(f"Command: {compile_cmd}")
+                print(f"Command: {' '.join(compile_cmd)}")
                 print(f"Return code: {result.returncode}")
                 if result.stderr:
                     print(f"STDERR: {result.stderr[:500]}")
@@ -127,10 +139,11 @@ class ParameterOptimizer:
                 print(f"ERROR: Compilation succeeded but {temp_exe} not found!")
                 return -1.0
             
-            # Run simulation
-            result = subprocess.run(temp_exe, shell=True,
-                                  capture_output=True, text=True, timeout=60, 
-                                  cwd=r'F:\BTech Project\Shared')
+            # Run simulation with proper PATH
+            result = subprocess.run([temp_exe],
+                                  capture_output=True, text=True, timeout=90, 
+                                  cwd=r'F:\BTech Project\Shared',
+                                  env=env)  # Use the same env with MinGW in PATH
             
             if result.returncode != 0:
                 print(f"Simulation failed!")
