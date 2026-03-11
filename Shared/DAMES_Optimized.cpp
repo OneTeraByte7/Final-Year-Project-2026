@@ -114,7 +114,7 @@ public:
     Drone(int id, Vec3D pos)
         : id_(id),
           max_vel_(5.0), max_acc_(2.0),
-          comm_range_(81.8),
+          comm_range_(65.5),
           base_pwr_(0.08), move_pwr_(0.01), comm_pwr_(0.005)
     {
         state_.position = pos;
@@ -375,8 +375,8 @@ class DAMESAlgorithm {
 
 public:
     DAMESAlgorithm(int n, Vec3D mn, Vec3D mx)
-        : num_drones_(n), cluster_size_(4),
-          col_radius_(4.66), coh_w_(1.84), sep_w_(1.68), ali_w_(1.11),
+        : num_drones_(n), cluster_size_(3),
+          col_radius_(2.27), coh_w_(0.97), sep_w_(3.51), ali_w_(0.68),
           mutation_rate_(0.05), generation_(0),
           ws_min_(mn), ws_max_(mx), overall_fitness_(0),
           collisions_avoided_(0), role_switches_(0),
