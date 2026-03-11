@@ -147,6 +147,7 @@ class ParameterOptimizer:
             
             if result.returncode != 0:
                 print(f"Simulation failed!")
+                print(f"Return code: {result.returncode}")
                 if result.stderr:
                     print(f"STDERR: {result.stderr[:500]}")
                 if result.stdout:
@@ -154,7 +155,7 @@ class ParameterOptimizer:
                 return -1.0
             
             # Parse results from CSV
-            csv_path = r'F:\BTech Project\Shared\simulation_results.csv'
+            csv_path = r'F:\BTech Project\Python_ml\data\simulation_results.csv'
             if os.path.exists(csv_path):
                 df = pd.read_csv(csv_path)
                 
@@ -171,6 +172,10 @@ class ParameterOptimizer:
                         min(collisions / 2000.0, 1.0) * 0.1)
                 
                 return score
+            else:
+                print(f"ERROR: CSV not found at {csv_path}")
+                print(f"Simulation ran but no output file created!")
+                print(f"Check if executable needs DLLs or has runtime errors")
             
             return -1.0
             
@@ -182,8 +187,8 @@ class ParameterOptimizer:
             # Cleanup temp files
             cleanup_files = [
                 r'F:\BTech Project\Shared\DAMES_Temp.exe',
-                r'F:\BTech Project\Shared\simulation_results.csv',
-                r'F:\BTech Project\Shared\ml_training_data.csv',
+                r'F:\BTech Project\Python_ml\data\simulation_results.csv',
+                r'F:\BTech Project\Python_ml\data\ml_training_data.csv',
                 r'F:\BTech Project\Shared\realtime_positions.txt'
             ]
             for f in cleanup_files:
