@@ -6,6 +6,11 @@ A complete hybrid C++/Python framework implementing an advanced swarm intelligen
 
 ---
 
+![C++](https://img.shields.io/badge/Language-C++-blue?style=for-the-badge&logo=c%2B%2B)
+![Python](https://img.shields.io/badge/Language-Python-yellow?style=for-the-badge&logo=python)
+![Patent](https://img.shields.io/badge/Patent-Filed-green?style=for-the-badge&logo=google-scholar)
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=for-the-badge&logo=checkmarx)
+
 ## 🎯 Project Overview
 
 **DAMES (Dynamic Adaptive Multi-tier Evolutionary Swarm)** is a novel swarm robotics algorithm that coordinates multiple drones through dynamic role assignment, hierarchical clustering, and evolutionary optimization. The system combines:
